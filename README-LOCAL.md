@@ -3,11 +3,11 @@
 这是用户本地维护的 **ChatGPT Conversation Token Counter** 中文化及 GSD 开发交接预警版本。
 
 - 本地项目源代码：`D:\1Acommon3\DoingProject\ChatGPTContextMonitor`
-- 当前浏览器已安装插件所读取的旧目录：`D:\chatgpt_convo_token_counter-main`
+- 旧安装目录已清理；请在 Chrome 中重新加载上面的正式项目目录。
 - 原始上游：<https://github.com/evigalar6/chatgpt_convo_token_counter>
 - 主要实现：Chrome MV3、o200k_base 本地 Token 统计、选定对话分支/历史分页、中文统计面板、GSD 历史累计进度参考。
 
-**注意：两套文件现在是独立副本。** 当前 Chrome 扩展尚未改为从项目仓库加载；今后在项目仓库修改源码，不会自动更新已安装的旧路径。需要部署时再复制到旧安装路径并在 `chrome://extensions` 重新加载，或者手动重新加载项目目录。
+**正式项目仓库是唯一开发位置。** 旧插件目录已删除。请在 `chrome://extensions` 移除旧路径对应的扩展，然后通过「加载已解压的扩展程序」选择本项目目录；以后在本目录修改源码后，直接点击「重新加载」即可。
 
 ## 使用方法
 
