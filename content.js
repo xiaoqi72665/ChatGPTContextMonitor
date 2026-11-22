@@ -18,7 +18,7 @@ const refreshPolicy = globalThis.__tokenCounterRefreshPolicy;
 const tokenCounting = globalThis.__tokenCounterCounting;
 
 let currentStats = createEmptyStats();
-let settings = { badgeVisible: true, ...globalThis.__tokenCounterCapacity.DEFAULTS };
+let settings = { badgeVisible: true };
 let badgeNodes;
 const turnCache = new Map();
 const refreshController = globalThis.__tokenCounterRefreshController.createRefreshController({
@@ -66,7 +66,8 @@ function createEmptyDebug() {
     contentTypes: "none",
     partial: false,
     currentNode: null,
-    fallbacks: []
+    fallbacks: [],
+    riskLoad: null
   };
 }
 
@@ -84,6 +85,12 @@ function ensureBadge() {
         <strong class="tc-number" data-tc-total>—</strong>
         <span class="tc-info" title="历史累计估算，不是 ChatGPT 剩余额度。点击浏览器扩展图标查看详情。">ⓘ</span>
       </div>
+      <div class="tc-progress">
+        <div class="tc-track" data-tc-risk-bar role="progressbar" aria-label="对话长度风险经验进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div data-tc-risk-fill></div>
+        </div>
+        <strong data-tc-risk-percent>—</strong>
+      </div>
       <div class="tc-bottom">
         <span data-tc-messages>正在统计</span>
         <span data-tc-hint>—</span>
@@ -99,6 +106,9 @@ function ensureBadge() {
     total: root.querySelector("[data-tc-total]"),
     messages: root.querySelector("[data-tc-messages]"),
     hint: root.querySelector("[data-tc-hint]"),
+    riskBar: root.querySelector("[data-tc-risk-bar]"),
+    riskFill: root.querySelector("[data-tc-risk-fill]"),
+    riskPercent: root.querySelector("[data-tc-risk-percent]"),
     mode: root.querySelector("[data-tc-mode]")
   };
 
@@ -488,6 +498,7 @@ async function getBackendTurns(debug, conversationId, options) {
   debug.messagesArrayLength = Array.isArray(conversation?.messages) ? conversation.messages.length : 0;
   debug.paginationPages = conversation?.__tokenCounterPaginationPages || 0;
   debug.currentNode = conversation?.current_node || null;
+  debug.riskLoad = globalThis.__chatGsdRisk.measure(conversation, conversationPages.hasCompleteActiveMapping(conversation));
 
   if (!best) {
     throw new Error("Backend conversation had no user/assistant turns");
@@ -674,6 +685,15 @@ function formatCompactTokens(value) {
   return (value / 1000).toFixed(1).replace(/\.0$/, "") + "K";
 }
 
+function nativeLengthNoticeVisible() {
+  return [...document.querySelectorAll('[role="alert"],[data-testid*="toast"],[data-testid*="error-banner"]')]
+    .some(el => globalThis.__chatGsdRisk.matchesOfficialLimitNotice(el.textContent));
+}
+
+function responseStats() {
+  return { ...currentStats, nativeLimitConfirmed: nativeLengthNoticeVisible() };
+}
+
 function renderStats() {
   ensureBadge();
   syncTheme();
@@ -686,15 +706,15 @@ function renderStats() {
   badgeNodes.mode.textContent = translateStatus(currentStats.mode || "loading tokenizer");
 
   const valid = currentStats.ready && !currentStats.debug?.partial && currentStats.totalTokens > 0;
-  const result = globalThis.__tokenCounterCapacity.evaluate(currentStats.totalTokens, settings);
-  badgeNodes.hint.textContent = !valid
-    ? currentStats.ready ? "部分数据" : "获取中"
-    : result.overBy > 0 ? "已过参考线"
-    : result.level === "critical" || result.level === "warning" ? "可准备交接"
-    : result.level === "prepare" ? "留意交接" : "历史统计";
-  badgeNodes.hint.dataset.level = valid && (result.level === "critical" || result.level === "warning") ? "notice" : "normal";
-  badgeNodes.badge.title = currentStats.debug?.fallbacks?.[0]
-    || "历史累计 Token 估算值，不是剩余上下文。查看详细数据请点击浏览器扩展图标。";
+  const confirmed = nativeLengthNoticeVisible();
+  const result = globalThis.__chatGsdRisk.evaluate(currentStats.debug?.riskLoad, valid, confirmed);
+  badgeNodes.riskBar.dataset.level = result.level;
+  badgeNodes.riskBar.setAttribute("aria-valuenow", String(result.width));
+  badgeNodes.riskFill.style.width = result.width + "%";
+  badgeNodes.riskPercent.textContent = result.display;
+  badgeNodes.hint.textContent = result.label;
+  badgeNodes.hint.dataset.level = ["handoff", "high", "confirmed"].includes(result.level) ? "notice" : "normal";
+  badgeNodes.badge.title = "经验进度来自 Plus 技术消息负载实验指标，不是官方剩余额度。点击扩展图标查看说明。";
 }
 
 function updateStats(options) {
@@ -711,8 +731,8 @@ function scheduleNavigationUpdate() {
 
 function readSettings() {
   return new Promise((resolve) => {
-    chrome.storage.sync.get({ [SETTINGS_KEY]: true, ...globalThis.__tokenCounterCapacity.DEFAULTS }, (result) => {
-      settings = { badgeVisible: Boolean(result[SETTINGS_KEY]), ...globalThis.__tokenCounterCapacity.normalizeSettings(result) };
+    chrome.storage.sync.get({ [SETTINGS_KEY]: true }, (result) => {
+      settings = { badgeVisible: Boolean(result[SETTINGS_KEY]) };
       resolve();
     });
   });
@@ -722,7 +742,7 @@ function installMessaging() {
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "getStats") {
       scheduleNavigationUpdate();
-      sendResponse({ ...currentStats, badgeVisible: settings.badgeVisible });
+      sendResponse({ ...responseStats(), badgeVisible: settings.badgeVisible });
       return false;
     }
 
@@ -735,7 +755,7 @@ function installMessaging() {
 
     if (message?.type === "refreshStats") {
       void updateStats({ force: true }).then(() => {
-        sendResponse({ ...currentStats, badgeVisible: settings.badgeVisible });
+        sendResponse({ ...responseStats(), badgeVisible: settings.badgeVisible });
       });
       return true;
     }
@@ -749,16 +769,7 @@ function installMessaging() {
       settings.badgeVisible = Boolean(changes[SETTINGS_KEY].newValue);
       applyVisibility();
     }
-    if (changes.limitMode || changes.customLimit) {
-      settings = {
-        ...settings,
-        ...globalThis.__tokenCounterCapacity.normalizeSettings({
-          limitMode: changes.limitMode?.newValue ?? settings.limitMode,
-          customLimit: changes.customLimit?.newValue ?? settings.customLimit
-        })
-      };
-      renderStats();
-    }
+
   });
 }
 

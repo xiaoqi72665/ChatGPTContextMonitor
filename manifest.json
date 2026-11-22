@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT 对话 Token 统计器",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "简洁显示 ChatGPT 历史 Token 估算；点击插件查看明细和 GSD 交接参考线。",
   "permissions": [
     "storage",
@@ -40,7 +40,7 @@
         "refresh-policy.js",
         "refresh-controller.js",
         "token-counting.js",
-        "capacity-guide.js",
+        "risk-guide.js",
         "content.js"
       ],
       "css": [

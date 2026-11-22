@@ -37,3 +37,12 @@
   #tc-badge { width: 206px; padding: 9px 11px; }
   .tc-number { font-size: 20px; }
 }
+
+.tc-progress{display:flex;align-items:center;gap:9px;margin-top:8px;}
+.tc-track{flex:1;height:7px;border-radius:99px;background:rgba(148,163,184,.25);overflow:hidden;}
+.tc-track>div{width:0;height:100%;background:#16a34a;transition:width .2s ease;}
+.tc-track[data-level="watch"]>div{background:#eab308;}
+.tc-track[data-level="handoff"]>div{background:#f97316;}
+.tc-track[data-level="high"]>div{background:#ef4444;}
+.tc-track[data-level="confirmed"]>div{background:#dc2626;}
+.tc-progress strong{font-size:12px;min-width:42px;text-align:right;font-variant-numeric:tabular-nums;}
