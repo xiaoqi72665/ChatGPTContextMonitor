@@ -1,6 +1,15 @@
 const riskApi = globalThis.__chatGsdRisk;
+const themesApi = globalThis.__chatGsdThemes;
 const node = id => document.getElementById(id);
 const badgeToggle = node("badgeToggle");
+const themeChoices = [...document.querySelectorAll("[data-theme-choice]")];
+function applyPopupTheme(value) {
+  const selected = themesApi.normalize(value);
+  document.documentElement.dataset.theme = selected;
+  for (const button of themeChoices) {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === selected));
+  }
+}
 const format = n => new Intl.NumberFormat("zh-CN").format(n || 0);
 function render(stats) {
   const ready = Boolean(stats?.ready);
@@ -50,7 +59,15 @@ async function refreshPopup() {
 badgeToggle.addEventListener("change", () => {
   chrome.storage.sync.set({ badgeVisible: badgeToggle.checked });
 });
-chrome.storage.sync.get({ badgeVisible: true }, saved => {
+for (const button of themeChoices) {
+  button.addEventListener("click", () => {
+    const selected = themesApi.normalize(button.dataset.themeChoice);
+    applyPopupTheme(selected);
+    chrome.storage.sync.set({ themeId: selected });
+  });
+}
+chrome.storage.sync.get({ badgeVisible: true, themeId: themesApi.DEFAULT_THEME }, saved => {
   badgeToggle.checked = saved.badgeVisible !== false;
+  applyPopupTheme(saved.themeId);
   void refreshPopup();
 });

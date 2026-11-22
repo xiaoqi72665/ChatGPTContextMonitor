@@ -18,7 +18,7 @@ const refreshPolicy = globalThis.__tokenCounterRefreshPolicy;
 const tokenCounting = globalThis.__tokenCounterCounting;
 
 let currentStats = createEmptyStats();
-let settings = { badgeVisible: true };
+let settings = { badgeVisible: true, themeId: globalThis.__chatGsdThemes.DEFAULT_THEME };
 let badgeNodes;
 const turnCache = new Map();
 const refreshController = globalThis.__tokenCounterRefreshController.createRefreshController({
@@ -125,7 +125,9 @@ function syncTheme() {
   const documentDark =
     document.documentElement.classList.contains("dark") ||
     document.body?.classList.contains("dark");
-  badgeNodes.badge.classList.toggle("tc-dark", prefersDark || documentDark);
+  const themeId = globalThis.__chatGsdThemes.normalize(settings.themeId);
+  badgeNodes.badge.dataset.theme = themeId;
+  badgeNodes.badge.classList.toggle("tc-dark", themeId === "system" && (prefersDark || documentDark));
 }
 
 function applyVisibility() {
@@ -731,8 +733,8 @@ function scheduleNavigationUpdate() {
 
 function readSettings() {
   return new Promise((resolve) => {
-    chrome.storage.sync.get({ [SETTINGS_KEY]: true }, (result) => {
-      settings = { badgeVisible: Boolean(result[SETTINGS_KEY]) };
+    chrome.storage.sync.get({ [SETTINGS_KEY]: true, themeId: globalThis.__chatGsdThemes.DEFAULT_THEME }, (result) => {
+      settings = { badgeVisible: Boolean(result[SETTINGS_KEY]), themeId: globalThis.__chatGsdThemes.normalize(result.themeId) };
       resolve();
     });
   });
@@ -769,7 +771,10 @@ function installMessaging() {
       settings.badgeVisible = Boolean(changes[SETTINGS_KEY].newValue);
       applyVisibility();
     }
-
+    if (changes.themeId) {
+      settings.themeId = globalThis.__chatGsdThemes.normalize(changes.themeId.newValue);
+      syncTheme();
+    }
   });
 }
 

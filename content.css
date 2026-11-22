@@ -46,3 +46,20 @@
 .tc-track[data-level="high"]>div{background:#ef4444;}
 .tc-track[data-level="confirmed"]>div{background:#dc2626;}
 .tc-progress strong{font-size:12px;min-width:42px;text-align:right;font-variant-numeric:tabular-nums;}
+
+/* Colors are provided by the shared themes.css file. */
+#tc-badge {
+  color: var(--ui-text, #0f172a);
+  background: var(--ui-card, rgba(255,255,255,.95));
+  border-color: var(--ui-border, rgba(100,116,139,.2));
+  box-shadow: var(--ui-shadow, 0 8px 26px rgba(15,23,42,.12));
+}
+#tc-badge.tc-dark {
+  --ui-text: #f8fafc;
+  --ui-card: rgba(15,23,42,.92);
+  --ui-border: rgba(255,255,255,.13);
+  --ui-track: rgba(148,163,184,.22);
+  --ui-progress: linear-gradient(90deg,#38bdf8,#818cf8);
+}
+.tc-track { background: var(--ui-track, rgba(148,163,184,.25)); }
+.tc-track > div { background: var(--ui-progress, #16a34a); }

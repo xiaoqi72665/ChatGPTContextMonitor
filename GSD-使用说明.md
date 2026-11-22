@@ -1,11 +1,19 @@
-# GSD 对话长度预警 · 轻量进度条 v0.4.0
+# GSD 对话监测 · 彩色主题版 v0.4.1
 
-正式项目：`D:\1Acommon3\DoingProject\ChatGPTContextMonitor`。
+项目目录：`D:\1Acommon3\DoingProject\ChatGPTContextMonitor`
 
-ChatGPT 页面右上方的小卡片保留「历史 Token」「消息条数」，增加一条细的**实验风险进度条**。点击扩展图标可看用户与 AI Token 明细和折叠的「ⓘ」说明。
+保留迷你悬浮卡片，显示历史 Token、消息条数和实验性风险进度条。点击扩展图标查看详细数据，以及一排**配色圆点**；单击圆点即可切换整个浮窗和弹窗的配色。主题选择保存在 Chrome 同步设置中，所有 ChatGPT 对话共用。
 
-进度条参考开源项目 `SpendinFR/UsageChatgpt`：根据当前分支的助手消息、工具消息、隐藏及系统消息估算结构负载，再与社区的 Plus 1,980 经验值比较。长对话分页数据可能只能得到近似负载。**这不是 ChatGPT 官方上下文百分比，也没有针对 GPT-6 的充分验证。**
+当前配色：**跟随系统（默认） / 极光渐变 / 蜜桃日落 / 奶油拿铁 / 东京夜色 / 冰川蓝**。其中拿铁参考 Catppuccin Latte，东京参考 Tokyo Night，冰川参考 Nord；极光和蜜桃是在这些界面设计原则上自选的渐变。正常进度条采用主题渐变，长度风险升高时仍使用黄色、橙色、红色等警示色。
 
-2026-11-23 用户纠正：四张截图前三张为 GPT-6，第四张为旧模型。该旧模型样本不可用于 GPT-6 满额校准。只有检测到 ChatGPT 明确的最大对话长度提示时才显示「已满」，其他时候的 100%+ 仍是实验参考。
+参考配色：
+- https://catppuccin.com/palette/
+- https://github.com/tokyo-night/tokyo-night-vscode-theme
+- https://www.nordtheme.com/docs/colors-and-palettes/
+- https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette
 
-更新后打开 `chrome://extensions` 点击「重新加载」，刷新 ChatGPT。运行 `npm.cmd run check` 做本地自动测试；真实 Chrome UI 仍需人工检查。避免在 UI 中添加额外复杂设置、已满样本管理或长篇常驻说明。
+注意：进度条仍是社区实验结构负载估算，**不是 GPT-6 官方上下文剩余额度**；超过 100% 不证明对话满额。旧四张截图中前三张为 GPT-6，第四张是旧模型，不能混合校准。
+
+**更新方法**：打开 `chrome://extensions`，重新加载现有扩展，然后刷新 ChatGPT 页面。无需重新安装。
+
+**验证**：`npm.cmd run check` 运行语法与单元/模拟交互测试；真实 Chrome 外观和用户点击验收需重新加载后确认。

@@ -40,6 +40,12 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
     });
     return nodes.get(id);
   }
+  const themeButtons = ["system", "aurora", "sunset", "latte", "tokyo", "nord"].map(name => {
+    const button = el("theme-" + name);
+    button.dataset = { themeChoice: name };
+    button.setAttribute = function (key, value) { this[key] = value; };
+    return button;
+  });
   const storageWrites = [];
   const stats = {
     ready:true, totalTokens:140814, userTokens:2138, assistantTokens:138673,
@@ -49,7 +55,11 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
     }}
   };
   const sandbox = {
-    document: {getElementById:el},
+    document: {
+      getElementById: el,
+      querySelectorAll() { return themeButtons; },
+      documentElement: { dataset: {} }
+    },
     chrome: {
       runtime: {lastError:null},
       tabs: {
@@ -64,7 +74,7 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
     Intl, Promise, Number
   };
   vm.createContext(sandbox);
-  for (const file of ["risk-guide.js","popup.js"]) {
+  for (const file of ["risk-guide.js","theme-presets.js","popup.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),sandbox,{filename:file});
   }
   for (let i=0;i<3;i++) await new Promise(setImmediate);
@@ -77,4 +87,9 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
   el("badgeToggle").checked=false;
   el("badgeToggle").handlers.change();
   assert.equal(storageWrites[0].badgeVisible,false);
+  themeButtons.find(button => button.dataset.themeChoice === "aurora").handlers.click();
+  assert.equal(sandbox.document.documentElement.dataset.theme, "aurora");
+  assert.equal(storageWrites.at(-1).themeId, "aurora");
+  assert.equal(themeButtons.find(button => button.dataset.themeChoice === "aurora")["aria-pressed"], "true");
+  assert.equal(themeButtons.find(button => button.dataset.themeChoice === "system")["aria-pressed"], "false");
 });
