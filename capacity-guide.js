@@ -2,8 +2,8 @@
   "use strict";
 
   const PRESETS = Object.freeze({
-    thinking: Object.freeze({ limit: 128000, label: "Thinking · 128K 输入参考" }),
-    instant: Object.freeze({ limit: 54000, label: "Instant · 54K 总上下文参考" })
+    thinking: Object.freeze({ limit: 128000, label: "Thinking · 128K 历史参考" }),
+    instant: Object.freeze({ limit: 54000, label: "Instant · 54K 历史参考" })
   });
   const DEFAULTS = Object.freeze({ limitMode: "thinking", customLimit: 128000 });
 
@@ -21,7 +21,7 @@
   function getThreshold(settings) {
     const chosen = normalizeSettings(settings);
     return chosen.limitMode === "custom"
-      ? { limit: chosen.customLimit, label: "自定义 · " + chosen.customLimit.toLocaleString("zh-CN") + " Token 参考" }
+      ? { limit: chosen.customLimit, label: "自定义 · " + chosen.customLimit.toLocaleString("zh-CN") + " 历史参考" }
       : PRESETS[chosen.limitMode];
   }
 
@@ -32,16 +32,17 @@
     const percent = Math.round(ratio * 1000) / 10;
     const level = ratio >= 0.95 ? "critical" : ratio >= 0.85 ? "warning" : ratio >= 0.70 ? "prepare" : "normal";
     const advice = level === "critical"
-      ? "历史累计已接近或超过参考阈值，建议尽快完成 GSD HANDOFF。"
+      ? "已到达人工历史参考线附近，可检查是否需要 GSD HANDOFF；这不代表对话已满。"
       : level === "warning"
-        ? "建议整理 HANDOFF、未解决问题和下一阶段任务。"
+        ? "建议整理 HANDOFF、未解决问题和下一阶段任务；仅作为工作节奏提醒。"
         : level === "prepare"
-          ? "建议更新 STATE、SUMMARY，准备阶段交接信息。"
-          : "暂无交接提醒，可以继续当前开发阶段。";
+          ? "建议更新 STATE、SUMMARY，作为日常 GSD 里程碑。"
+          : "暂无交接提醒；仍需以实际对话表现判断。";
     return {
       counted, limit, label, percent, level, advice,
       width: Math.min(100, Math.max(0, percent)),
-      gap: Math.max(0, limit - counted)
+      gap: Math.max(0, limit - counted),
+      overBy: Math.max(0, counted - limit)
     };
   }
 

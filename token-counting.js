@@ -49,7 +49,8 @@
 
     const stats = {
       totalTokens: 0, userTokens: 0, assistantTokens: 0,
-      totalWords: 0, userWords: 0, assistantWords: 0, messageCount: turns.length
+      totalWords: 0, userWords: 0, assistantWords: 0, messageCount: turns.length,
+      userMessageCount: 0, assistantMessageCount: 0
     };
     for (const { role, text } of turns) {
       const counted = cache.get(`${role}\n${text}`);
@@ -57,6 +58,7 @@
       stats.totalWords += counted.wordCount;
       stats[`${role}Tokens`] += counted.totalTokens;
       stats[`${role}Words`] += counted.wordCount;
+      stats[`${role}MessageCount`] += 1;
     }
     if (turns.length) stats.totalTokens += TOKENS_FOR_REPLY_PRIMER;
     return stats;

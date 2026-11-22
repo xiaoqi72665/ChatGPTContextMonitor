@@ -131,10 +131,12 @@
 .tc-capacity-bar > div { width: 0%; height: 100%; background: #0284c7; transition: width 180ms; }
 .tc-capacity-bar[data-level="prepare"] > div { background: #ca8a04; }
 .tc-capacity-bar[data-level="warning"] > div { background: #ea580c; }
-.tc-capacity-bar[data-level="critical"] > div { background: #dc2626; }
+.tc-capacity-bar[data-level="critical"] > div { background: #b45309; }
+.tc-capacity-bar[data-level="over"] > div { background: #64748b; }
 .tc-capacity-meta { margin-top: 6px; }
 .tc-capacity-advice { font-size: 10px; line-height: 1.5; margin: 8px 0 0; }
-.tc-capacity-disclaimer { font-size: 9px; opacity: .62; margin: 5px 0 0; line-height: 1.4; }
+.tc-capacity-disclaimer { font-size: 9px; opacity: .82; margin: 5px 0 0; line-height: 1.4; }
+.tc-capacity-quality, .tc-role-details { font-size: 10px; opacity: .72; line-height: 1.4; margin: 6px 0 0; }
 
 .tc-footer {
   display: flex;

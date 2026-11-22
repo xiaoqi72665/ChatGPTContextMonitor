@@ -46,6 +46,8 @@ function createEmptyStats() {
     userWords: 0,
     assistantWords: 0,
     messageCount: 0,
+    userMessageCount: 0,
+    assistantMessageCount: 0,
     mode: "loading",
     source: "loading",
     debug: createEmptyDebug(),
@@ -103,19 +105,21 @@ function ensureBadge() {
       </div>
       <section class="tc-capacity">
         <div class="tc-capacity-top">
-          <strong>GSD 对话预警</strong>
-          <span data-tc-capacity-label>Thinking · 128K 输入参考</span>
+          <strong>GSD 历史交接参考</strong>
+          <span data-tc-capacity-label>Thinking · 128K 历史参考</span>
         </div>
         <div class="tc-capacity-bar" data-tc-capacity-bar role="progressbar" aria-label="历史累计相对参考阈值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div data-tc-capacity-fill></div>
         </div>
         <div class="tc-capacity-meta">
           <span data-tc-capacity-percent>等待统计</span>
-          <span data-tc-capacity-gap>历史累计估算</span>
+          <span data-tc-capacity-gap>人工参考线</span>
         </div>
         <p class="tc-capacity-advice" data-tc-capacity-advice>等待完整历史统计</p>
-        <p class="tc-capacity-disclaimer">非官方剩余上下文 · 仅作交接提醒</p>
+        <p class="tc-capacity-disclaimer">历史文本累计 ≠ 模型当前上下文；无法推算真实剩余额度。</p>
+        <p class="tc-capacity-quality" data-tc-capacity-quality>历史数据状态：等待读取</p>
       </section>
+      <p class="tc-role-details" data-tc-role-details>用户消息 0 · AI 消息 0</p>
       <div class="tc-footer">
         <span data-tc-messages>0 条消息</span>
         <span class="tc-footer-mode" data-tc-mode>正在加载分词器</span>
@@ -142,7 +146,9 @@ function ensureBadge() {
     capacityFill: root.querySelector("[data-tc-capacity-fill]"),
     capacityPercent: root.querySelector("[data-tc-capacity-percent]"),
     capacityGap: root.querySelector("[data-tc-capacity-gap]"),
-    capacityAdvice: root.querySelector("[data-tc-capacity-advice]")
+    capacityAdvice: root.querySelector("[data-tc-capacity-advice]"),
+    capacityQuality: root.querySelector("[data-tc-capacity-quality]"),
+    roleDetails: root.querySelector("[data-tc-role-details]")
   };
 
   syncTheme();
@@ -654,6 +660,8 @@ async function collectStats(conversationId, options) {
     userWords: 0,
     assistantWords: 0,
     messageCount: 0,
+    userMessageCount: 0,
+    assistantMessageCount: 0,
     mode:
       conversation.source === "backend-api"
         ? "backend-api · o200k_base"
@@ -712,13 +720,16 @@ function renderCapacity() {
   const result = globalThis.__tokenCounterCapacity.evaluate(currentStats.totalTokens, settings);
   badgeNodes.capacityLabel.textContent = result.label;
   const usable = currentStats.ready && !currentStats.debug?.partial && currentStats.totalTokens > 0;
-  badgeNodes.capacityBar.dataset.level = usable ? result.level : "normal";
+  badgeNodes.capacityBar.dataset.level = usable ? (result.overBy > 0 ? "over" : result.level) : "normal";
   badgeNodes.capacityBar.setAttribute("aria-valuenow", String(usable ? result.width : 0));
   badgeNodes.capacityFill.style.width = (usable ? result.width : 0) + "%";
-  badgeNodes.capacityPercent.textContent = usable ? result.percent.toFixed(1) + "%" : "等待统计";
+  badgeNodes.capacityPercent.textContent = usable
+    ? result.overBy > 0 ? "已超过人工参考线" : `历史参考进度 ${result.percent.toFixed(1)}%`
+    : "等待统计";
   badgeNodes.capacityGap.textContent = usable
-    ? "距离参考线 " + formatCount(result.gap) + " Tokens"
+    ? result.overBy > 0 ? "超出参考线 " + formatCount(result.overBy) + " Tokens" : "距离人工参考线 " + formatCount(result.gap) + " Tokens"
     : "等待完整历史统计";
+  badgeNodes.capacityQuality.textContent = !currentStats.ready ? "数据未就绪" : currentStats.debug?.partial ? "仅部分历史（不触发提醒）" : "历史读取完整（非当前上下文）";
   badgeNodes.capacityAdvice.textContent = usable ? result.advice : "暂不提醒交接（需要完整历史数据）。";
 }
 
@@ -734,6 +745,8 @@ function renderStats() {
   badgeNodes.userWords.textContent = `${formatCount(currentStats.userWords)} 词段`;
   badgeNodes.assistantWords.textContent = `${formatCount(currentStats.assistantWords)} 词段`;
   badgeNodes.messages.textContent = `${formatCount(currentStats.messageCount)} 条消息`;
+  const summary = globalThis.__tokenCounterObservations.summarize(currentStats);
+  badgeNodes.roleDetails.textContent = `用户 ${formatCount(summary.userMessageCount)} 条 · AI ${formatCount(summary.assistantMessageCount)} 条 · AI Token 占比 ${summary.assistantSharePercent}%`;
   badgeNodes.mode.textContent = translateStatus(currentStats.mode || "loading tokenizer");
   renderCapacity();
   const lastError = currentStats.debug?.fallbacks?.[0];

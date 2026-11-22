@@ -20,7 +20,8 @@ test("batched background counting preserves totals, roles, overhead and duplicat
   };
   assert.deepEqual(await countConversation(turns, options), {
     totalTokens: 19, userTokens: 10, assistantTokens: 6,
-    totalWords: 7, userWords: 4, assistantWords: 3, messageCount: 3
+    totalWords: 7, userWords: 4, assistantWords: 3, messageCount: 3,
+    userMessageCount: 2, assistantMessageCount: 1
   });
   assert.equal(calls.length, 2);
   await countConversation(turns, options);
@@ -50,6 +51,8 @@ test("an empty conversation does not contact the tokenizer", async () => {
   const stats = await countConversation([], { countTexts: () => assert.fail("Unexpected tokenizer request") });
   assert.equal(stats.totalTokens, 0);
   assert.equal(stats.messageCount, 0);
+  assert.equal(stats.userMessageCount, 0);
+  assert.equal(stats.assistantMessageCount, 0);
 });
 
 test("the background module uses the real bundled tokenizer", async () => {

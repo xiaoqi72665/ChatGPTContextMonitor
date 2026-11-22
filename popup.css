@@ -46,7 +46,7 @@ body {
 .toggle-card,
 .footer-card,
 .stat,
-.capacity-card {
+.capacity-card, .observation-card {
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--panel);
@@ -90,7 +90,7 @@ h1 {
 
 .toggle-card,
 .footer-card,
-.capacity-card {
+.capacity-card, .observation-card {
   margin-top: 14px;
   padding: 14px 16px;
 }
@@ -116,7 +116,16 @@ h1 {
   line-height: 1.4;
 }
 
-.capacity-card h2 { font-size: 15px; margin: 0 0 10px; }
+.capacity-card h2, .observation-card h2 { font-size: 15px; margin: 0 0 10px; }
+.observation-card { margin-top: 14px; padding: 14px 16px; }
+.observation-note { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 10px; }
+.observation-fields { display: grid; gap: 6px; }
+.observation-fields label { color: var(--muted); font-size: 12px; }
+.observation-fields select { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-strong); color: var(--text); font-family: inherit; }
+.observation-card button { border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; color: var(--text); background: var(--panel-strong); font-family: inherit; width: 100%; margin-top: 10px; }
+.observation-card button:disabled { cursor: not-allowed; opacity: .5; }
+.observation-card button#markFullButton { background: rgba(14,165,233,.12); font-weight: 700; }
+#observationStatus { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 8px 0 0; }
 .capacity-card label { display: block; color: var(--muted); font-size: 12px; margin: 7px 0 6px; }
 .capacity-card select, .capacity-card input {
   width: 100%; padding: 9px 10px; border-radius: 10px;
@@ -131,7 +140,8 @@ h1 {
 .capacity-bar > div { width: 0%; height: 100%; background: #0284c7; transition: width 180ms; }
 .capacity-bar[data-level="prepare"] > div { background: #ca8a04; }
 .capacity-bar[data-level="warning"] > div { background: #ea580c; }
-.capacity-bar[data-level="critical"] > div { background: #dc2626; }
+.capacity-bar[data-level="critical"] > div { background: #b45309; }
+.capacity-bar[data-level="over"] > div { background: #64748b; }
 .capacity-card p { margin: 8px 0 0; font-size: 12px; line-height: 1.5; }
 .capacity-card .capacity-disclaimer { color: var(--muted); font-size: 11px; }
 

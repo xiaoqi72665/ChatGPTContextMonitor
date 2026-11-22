@@ -21,6 +21,7 @@ test("all content script files exist in load order", () => {
     "refresh-controller.js",
     "token-counting.js",
     "capacity-guide.js",
+    "limit-observations.js",
     "content.js"
   ]);
 

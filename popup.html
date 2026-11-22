@@ -49,11 +49,11 @@
       </section>
 
       <section class="capacity-card">
-        <h2>GSD 对话交接提醒</h2>
-        <label for="limitMode">上下文参考阈值</label>
+        <h2>GSD 历史累计与交接参考</h2>
+        <label for="limitMode">历史 Token 人工参考线</label>
         <select id="limitMode">
-          <option value="thinking">Thinking · 128K 输入参考</option>
-          <option value="instant">Instant · 54K 总窗口参考</option>
+          <option value="thinking">Thinking · 128K 历史参考</option>
+          <option value="instant">Instant · 54K 历史参考</option>
           <option value="custom">自定义阈值</option>
         </select>
         <div id="customLimitRow" hidden>
@@ -68,16 +68,41 @@
           <div id="capacityFill"></div>
         </div>
         <p id="capacityGap">等待完整历史统计</p>
-        <p id="capacityAdvice">达到 70% 更新 STATE，85% 准备 HANDOFF，95% 建议交接。</p>
-        <p class="capacity-disclaimer">仅对比历史累计估算值，不代表 ChatGPT 服务端实际剩余容量或对话终止线。</p>
+        <p id="roleBreakdown">用户消息 / AI 消息统计中</p>
+        <p id="capacityQuality">数据状态：等待读取</p>
+        <p id="capacityAdvice">70% 更新 STATE，85% 准备 HANDOFF，95% 建议检查交接时机。</p>
+        <p class="capacity-disclaimer">历史累计可能远超参考线仍能继续对话。无法读取 ChatGPT 服务端真实上下文余额。</p>
       </section>
 
+      <section class="observation-card">
+        <h2>实际已满样本（本机）</h2>
+        <p class="observation-note">只有你确认这个对话已无法继续时才记录。保存统计数值、时间与匿名化对话标识，不保存聊天正文。</p>
+        <div class="observation-fields">
+          <label for="observedMode">当时使用的模式</label>
+          <select id="observedMode">
+            <option value="unknown">不确定</option>
+            <option value="thinking">Thinking</option>
+            <option value="instant">Instant</option>
+          </select>
+          <label for="observedReason">实际遇到的情况</label>
+          <select id="observedReason">
+            <option value="unknown">还不确定</option>
+            <option value="full">明确提示对话达到上限</option>
+            <option value="too-long">提示对话过长</option>
+            <option value="send-blocked">无法继续发送</option>
+          </select>
+        </div>
+        <button id="markFullButton" type="button" disabled>标记当前对话已满</button>
+        <button id="copyObservationsButton" type="button">复制已满样本 JSON</button>
+        <p id="observationStatus" aria-live="polite">读取本机样本中…</p>
+      </section>
       <section class="footer-card">
         <p id="statusLine">打开 ChatGPT 对话即可统计 Token（估算值）。</p>
       </section>
     </main>
 
     <script src="capacity-guide.js"></script>
+    <script src="limit-observations.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
