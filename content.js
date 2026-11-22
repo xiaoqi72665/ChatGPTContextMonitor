@@ -79,52 +79,16 @@ function ensureBadge() {
   root.id = ROOT_ID;
   root.innerHTML = `
     <div id="${BADGE_ID}">
-      <div class="tc-head">
-        <div class="tc-brand">
-          <div>
-            <span class="tc-label">Token 估算</span>
-            <span class="tc-title">对话 Token</span>
-          </div>
-        </div>
-        <div class="tc-total">
-          <span class="tc-value" data-tc-total>0</span>
-          <span class="tc-submeta" data-tc-total-words>0 词段</span>
-        </div>
+      <div class="tc-line">
+        <span class="tc-name">历史 Token</span>
+        <strong class="tc-number" data-tc-total>—</strong>
+        <span class="tc-info" title="历史累计估算，不是 ChatGPT 剩余额度。点击浏览器扩展图标查看详情。">ⓘ</span>
       </div>
-      <div class="tc-grid">
-        <div class="tc-stat">
-          <span class="tc-stat-label">我的消息</span>
-          <span class="tc-stat-value" data-tc-user>0</span>
-          <span class="tc-stat-meta" data-tc-user-words>0 词段</span>
-        </div>
-        <div class="tc-stat">
-          <span class="tc-stat-label">AI 回复</span>
-          <span class="tc-stat-value" data-tc-assistant>0</span>
-          <span class="tc-stat-meta" data-tc-assistant-words>0 词段</span>
-        </div>
+      <div class="tc-bottom">
+        <span data-tc-messages>正在统计</span>
+        <span data-tc-hint>—</span>
       </div>
-      <section class="tc-capacity">
-        <div class="tc-capacity-top">
-          <strong>GSD 历史交接参考</strong>
-          <span data-tc-capacity-label>Thinking · 128K 历史参考</span>
-        </div>
-        <div class="tc-capacity-bar" data-tc-capacity-bar role="progressbar" aria-label="历史累计相对参考阈值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div data-tc-capacity-fill></div>
-        </div>
-        <div class="tc-capacity-meta">
-          <span data-tc-capacity-percent>等待统计</span>
-          <span data-tc-capacity-gap>人工参考线</span>
-        </div>
-        <p class="tc-capacity-advice" data-tc-capacity-advice>等待完整历史统计</p>
-        <p class="tc-capacity-disclaimer">历史文本累计 ≠ 模型当前上下文；无法推算真实剩余额度。</p>
-        <p class="tc-capacity-quality" data-tc-capacity-quality>历史数据状态：等待读取</p>
-      </section>
-      <p class="tc-role-details" data-tc-role-details>用户消息 0 · AI 消息 0</p>
-      <div class="tc-footer">
-        <span data-tc-messages>0 条消息</span>
-        <span class="tc-footer-mode" data-tc-mode>正在加载分词器</span>
-      </div>
-      <div class="tc-debug" data-tc-debug>数据来源：加载中</div>
+      <span class="tc-hidden-status" data-tc-mode>正在加载分词器</span>
     </div>
   `;
 
@@ -133,22 +97,9 @@ function ensureBadge() {
     root,
     badge: root.querySelector(`#${BADGE_ID}`),
     total: root.querySelector("[data-tc-total]"),
-    user: root.querySelector("[data-tc-user]"),
-    assistant: root.querySelector("[data-tc-assistant]"),
-    totalWords: root.querySelector("[data-tc-total-words]"),
-    userWords: root.querySelector("[data-tc-user-words]"),
-    assistantWords: root.querySelector("[data-tc-assistant-words]"),
-    mode: root.querySelector("[data-tc-mode]"),
     messages: root.querySelector("[data-tc-messages]"),
-    debug: root.querySelector("[data-tc-debug]"),
-    capacityLabel: root.querySelector("[data-tc-capacity-label]"),
-    capacityBar: root.querySelector("[data-tc-capacity-bar]"),
-    capacityFill: root.querySelector("[data-tc-capacity-fill]"),
-    capacityPercent: root.querySelector("[data-tc-capacity-percent]"),
-    capacityGap: root.querySelector("[data-tc-capacity-gap]"),
-    capacityAdvice: root.querySelector("[data-tc-capacity-advice]"),
-    capacityQuality: root.querySelector("[data-tc-capacity-quality]"),
-    roleDetails: root.querySelector("[data-tc-role-details]")
+    hint: root.querySelector("[data-tc-hint]"),
+    mode: root.querySelector("[data-tc-mode]")
   };
 
   syncTheme();
@@ -716,21 +667,11 @@ function translateStatus(value) {
   return text.replace(/\bpage (\d+)\b/g, (_all, number) => "第 " + number + " 页");
 }
 
-function renderCapacity() {
-  const result = globalThis.__tokenCounterCapacity.evaluate(currentStats.totalTokens, settings);
-  badgeNodes.capacityLabel.textContent = result.label;
-  const usable = currentStats.ready && !currentStats.debug?.partial && currentStats.totalTokens > 0;
-  badgeNodes.capacityBar.dataset.level = usable ? (result.overBy > 0 ? "over" : result.level) : "normal";
-  badgeNodes.capacityBar.setAttribute("aria-valuenow", String(usable ? result.width : 0));
-  badgeNodes.capacityFill.style.width = (usable ? result.width : 0) + "%";
-  badgeNodes.capacityPercent.textContent = usable
-    ? result.overBy > 0 ? "已超过人工参考线" : `历史参考进度 ${result.percent.toFixed(1)}%`
-    : "等待统计";
-  badgeNodes.capacityGap.textContent = usable
-    ? result.overBy > 0 ? "超出参考线 " + formatCount(result.overBy) + " Tokens" : "距离人工参考线 " + formatCount(result.gap) + " Tokens"
-    : "等待完整历史统计";
-  badgeNodes.capacityQuality.textContent = !currentStats.ready ? "数据未就绪" : currentStats.debug?.partial ? "仅部分历史（不触发提醒）" : "历史读取完整（非当前上下文）";
-  badgeNodes.capacityAdvice.textContent = usable ? result.advice : "暂不提醒交接（需要完整历史数据）。";
+function formatCompactTokens(value) {
+  if (!Number.isFinite(value) || value < 0) return "—";
+  if (value < 10000) return formatCount(value);
+  if (value >= 1000000) return (value / 1000000).toFixed(2).replace(/\.0+$/, "") + "M";
+  return (value / 1000).toFixed(1).replace(/\.0$/, "") + "K";
 }
 
 function renderStats() {
@@ -738,35 +679,22 @@ function renderStats() {
   syncTheme();
   applyVisibility();
 
-  badgeNodes.total.textContent = formatCount(currentStats.totalTokens);
-  badgeNodes.user.textContent = formatCount(currentStats.userTokens);
-  badgeNodes.assistant.textContent = formatCount(currentStats.assistantTokens);
-  badgeNodes.totalWords.textContent = `${formatCount(currentStats.totalWords)} 词段`;
-  badgeNodes.userWords.textContent = `${formatCount(currentStats.userWords)} 词段`;
-  badgeNodes.assistantWords.textContent = `${formatCount(currentStats.assistantWords)} 词段`;
-  badgeNodes.messages.textContent = `${formatCount(currentStats.messageCount)} 条消息`;
-  const summary = globalThis.__tokenCounterObservations.summarize(currentStats);
-  badgeNodes.roleDetails.textContent = `用户 ${formatCount(summary.userMessageCount)} 条 · AI ${formatCount(summary.assistantMessageCount)} 条 · AI Token 占比 ${summary.assistantSharePercent}%`;
+  badgeNodes.total.textContent = currentStats.ready ? formatCompactTokens(currentStats.totalTokens) : "—";
+  badgeNodes.messages.textContent = currentStats.ready
+    ? `${formatCount(currentStats.messageCount)} 条消息`
+    : "正在统计";
   badgeNodes.mode.textContent = translateStatus(currentStats.mode || "loading tokenizer");
-  renderCapacity();
-  const lastError = currentStats.debug?.fallbacks?.[0];
-  badgeNodes.debug.textContent = currentStats.debug
-    ? `数据来源：${currentStats.debug.source} · 当前分支消息：${currentStats.debug.turnsExported} · 原始消息：${currentStats.debug.messagesArrayLength} · 历史分页：${currentStats.debug.paginationPages} · ${!currentStats.ready ? "未就绪" : currentStats.debug.partial ? "不完整" : "完整"}${lastError ? ` · ${lastError}` : ""}`
-    : "数据来源：加载中";
-  badgeNodes.badge.title = currentStats.debug
-    ? [
-        `数据来源：${currentStats.debug.source}`,
-        `当前分支消息：${currentStats.debug.turnsExported}`,
-        `消息映射节点：${currentStats.debug.mappingNodes}`,
-        `原始消息：${currentStats.debug.messagesArrayLength}`,
-        `分页数量：${currentStats.debug.paginationPages}`,
-        `统计来源候选：${currentStats.debug.candidate || "无"}`,
-        `内容类型：${currentStats.debug.contentTypes || "无"}`,
-        `完整性：${currentStats.debug.partial ? "部分数据" : "完整"}`,
-        `当前节点：${currentStats.debug.currentNode || "无"}`,
-        `回退记录：${currentStats.debug.fallbacks?.length ? currentStats.debug.fallbacks.join(" | ") : "无"}`
-      ].join("\n")
-    : "";
+
+  const valid = currentStats.ready && !currentStats.debug?.partial && currentStats.totalTokens > 0;
+  const result = globalThis.__tokenCounterCapacity.evaluate(currentStats.totalTokens, settings);
+  badgeNodes.hint.textContent = !valid
+    ? currentStats.ready ? "部分数据" : "获取中"
+    : result.overBy > 0 ? "已过参考线"
+    : result.level === "critical" || result.level === "warning" ? "可准备交接"
+    : result.level === "prepare" ? "留意交接" : "历史统计";
+  badgeNodes.hint.dataset.level = valid && (result.level === "critical" || result.level === "warning") ? "notice" : "normal";
+  badgeNodes.badge.title = currentStats.debug?.fallbacks?.[0]
+    || "历史累计 Token 估算值，不是剩余上下文。查看详细数据请点击浏览器扩展图标。";
 }
 
 function updateStats(options) {

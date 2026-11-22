@@ -1,108 +1,46 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ChatGPT 对话 Token 统计器</title>
-    <link rel="stylesheet" href="popup.css">
-  </head>
-  <body>
-    <main class="popup">
-      <section class="hero">
-        <div class="hero-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 12h16"></path>
-            <path d="M8 8h8"></path>
-            <path d="M8 16h5"></path>
-          </svg>
-        </div>
-        <div>
-          <p class="eyebrow">本地 Token 估算</p>
-          <h1>Token 统计器</h1>
-        </div>
-      </section>
-
-      <section class="toggle-card">
-        <div>
-          <p class="card-title">悬浮统计面板</p>
-          <p class="card-copy">显示或隐藏对话页的悬浮统计面板。</p>
-        </div>
-        <label class="switch">
-          <input id="badgeToggle" type="checkbox" aria-label="显示悬浮统计面板">
-          <span class="switch-ui"></span>
-        </label>
-      </section>
-
-      <section class="stats">
-        <article class="stat stat-total">
-          <p>总计</p>
-          <strong id="totalTokens">0</strong>
-        </article>
-        <article class="stat">
-          <p>我的消息</p>
-          <strong id="userTokens">0</strong>
-        </article>
-        <article class="stat">
-          <p>AI 回复</p>
-          <strong id="assistantTokens">0</strong>
-        </article>
-      </section>
-
-      <section class="capacity-card">
-        <h2>GSD 历史累计与交接参考</h2>
-        <label for="limitMode">历史 Token 人工参考线</label>
-        <select id="limitMode">
-          <option value="thinking">Thinking · 128K 历史参考</option>
-          <option value="instant">Instant · 54K 历史参考</option>
-          <option value="custom">自定义阈值</option>
-        </select>
-        <div id="customLimitRow" hidden>
-          <label for="customLimit">自定义参考值（Tokens）</label>
-          <input id="customLimit" type="number" min="1000" max="2000000" step="1000" value="128000">
-        </div>
-        <div class="capacity-row">
-          <strong id="capacityPercent">等待统计</strong>
-          <span id="capacityLimit">参考线：128,000</span>
-        </div>
-        <div class="capacity-bar" role="progressbar" aria-label="历史累计相对参考阈值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="capacityBar">
-          <div id="capacityFill"></div>
-        </div>
-        <p id="capacityGap">等待完整历史统计</p>
-        <p id="roleBreakdown">用户消息 / AI 消息统计中</p>
-        <p id="capacityQuality">数据状态：等待读取</p>
-        <p id="capacityAdvice">70% 更新 STATE，85% 准备 HANDOFF，95% 建议检查交接时机。</p>
-        <p class="capacity-disclaimer">历史累计可能远超参考线仍能继续对话。无法读取 ChatGPT 服务端真实上下文余额。</p>
-      </section>
-
-      <section class="observation-card">
-        <h2>实际已满样本（本机）</h2>
-        <p class="observation-note">只有你确认这个对话已无法继续时才记录。保存统计数值、时间与匿名化对话标识，不保存聊天正文。</p>
-        <div class="observation-fields">
-          <label for="observedMode">当时使用的模式</label>
-          <select id="observedMode">
-            <option value="unknown">不确定</option>
-            <option value="thinking">Thinking</option>
-            <option value="instant">Instant</option>
-          </select>
-          <label for="observedReason">实际遇到的情况</label>
-          <select id="observedReason">
-            <option value="unknown">还不确定</option>
-            <option value="full">明确提示对话达到上限</option>
-            <option value="too-long">提示对话过长</option>
-            <option value="send-blocked">无法继续发送</option>
-          </select>
-        </div>
-        <button id="markFullButton" type="button" disabled>标记当前对话已满</button>
-        <button id="copyObservationsButton" type="button">复制已满样本 JSON</button>
-        <p id="observationStatus" aria-live="polite">读取本机样本中…</p>
-      </section>
-      <section class="footer-card">
-        <p id="statusLine">打开 ChatGPT 对话即可统计 Token（估算值）。</p>
-      </section>
-    </main>
-
-    <script src="capacity-guide.js"></script>
-    <script src="limit-observations.js"></script>
-    <script src="popup.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChatGPT 对话统计</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="top">
+      <strong>对话统计</strong>
+      <label class="toggle">悬浮显示 <input id="badgeToggle" type="checkbox" checked></label>
+    </header>
+    <section class="summary">
+      <span>历史累计 Token</span>
+      <strong id="totalTokens">—</strong>
+      <span id="messageCount">正在统计</span>
+    </section>
+    <div class="breakdown">
+      <div>我的消息 <strong id="userTokens">—</strong></div>
+      <div>AI 回复 <strong id="assistantTokens">—</strong></div>
+    </div>
+    <section class="settings">
+      <label for="limitMode">交接参考线</label>
+      <select id="limitMode">
+        <option value="thinking">Thinking · 128K</option>
+        <option value="instant">Instant · 54K</option>
+        <option value="custom">自定义</option>
+      </select>
+      <div id="customLimitRow" hidden>
+        <label for="customLimit">自定义 Token 参考值</label>
+        <input id="customLimit" type="number" min="1000" max="2000000" step="1000" value="128000">
+      </div>
+      <p id="referenceStatus">等待统计</p>
+    </section>
+    <details class="help">
+      <summary>ⓘ 这个数值代表什么？</summary>
+      <p>这是聊天历史的累计 Token 估算，不是 ChatGPT 当前上下文占用，也无法得知还剩多少。参考线只是提醒你何时考虑整理 GSD 交接。</p>
+    </details>
+    <p class="status" id="statusLine">正在读取对话…</p>
+  </main>
+  <script src="capacity-guide.js"></script>
+  <script src="popup.js"></script>
+</body>
 </html>

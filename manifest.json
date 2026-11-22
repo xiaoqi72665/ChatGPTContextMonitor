@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT 对话 Token 统计器",
-  "version": "0.3.0",
-  "description": "使用本地分词器估算当前 ChatGPT 对话的 Token 数量，显示总计、用户和 AI 回复用量。",
+  "version": "0.3.1",
+  "description": "简洁显示 ChatGPT 历史 Token 估算；点击插件查看明细和 GSD 交接参考线。",
   "permissions": [
     "storage",
     "activeTab"
@@ -41,7 +41,6 @@
         "refresh-controller.js",
         "token-counting.js",
         "capacity-guide.js",
-        "limit-observations.js",
         "content.js"
       ],
       "css": [
