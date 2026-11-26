@@ -712,7 +712,7 @@ function renderStats() {
   const result = globalThis.__chatGsdRisk.evaluate(currentStats.debug?.riskLoad, valid, confirmed);
   badgeNodes.riskBar.dataset.level = result.level;
   badgeNodes.riskBar.setAttribute("aria-valuenow", String(result.width));
-  badgeNodes.riskFill.style.width = result.width + "%";
+  badgeNodes.riskFill.style.transform = `scaleX(${result.width / 100})`;
   badgeNodes.riskPercent.textContent = result.display;
   badgeNodes.hint.textContent = result.label;
   badgeNodes.hint.dataset.level = ["handoff", "high", "confirmed"].includes(result.level) ? "notice" : "normal";

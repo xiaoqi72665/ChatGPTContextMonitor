@@ -81,7 +81,7 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
   assert.equal(el("totalTokens").textContent,"140,814");
   assert.equal(el("messageCount").textContent,"988 条消息");
   assert.equal(el("riskPercent").textContent,"50%");
-  assert.equal(el("riskFill").style.width,"50%");
+  assert.equal(el("riskFill").style.transform,"scaleX(0.5)");
   assert.equal(el("riskBar").dataset.level,"normal");
   assert.match(el("riskDetails").textContent,/990 \/ 1,980/);
   el("badgeToggle").checked=false;

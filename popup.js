@@ -22,7 +22,7 @@ function render(stats) {
   node("riskStatus").textContent = result.label;
   node("riskBar").dataset.level = result.level;
   node("riskBar").setAttribute("aria-valuenow", String(result.width));
-  node("riskFill").style.width = result.width + "%";
+  node("riskFill").style.transform = `scaleX(${result.width / 100})`;
   const load = stats?.debug?.riskLoad;
   node("riskDetails").textContent = result.usable && load?.available
     ? "经验负载 " + format(load.effective) + " / " + format(riskApi.PLUS_EFFECTIVE_REFERENCE) +

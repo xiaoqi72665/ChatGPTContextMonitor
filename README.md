@@ -1,70 +1,122 @@
-# ChatGPT Token Counter
+<p align="center">
+  <img src="docs/images/overview.png" alt="ChatGPT Context Monitor 浮窗预览" width="100%">
+</p>
 
-Chrome extension that adds a compact token dashboard to the top-right corner of the ChatGPT conversation screen and a popup to toggle it on or off.
+<h1 align="center">ChatGPT Context Monitor</h1>
 
-## Current behavior
+<p align="center">
+  一个轻量的 Chrome 扩展：统计 ChatGPT 长对话的历史 Token，并用小巧的悬浮卡片提醒 GSD 交接时机。
+</p>
 
-- Runs on `chatgpt.com` and `chat.openai.com`
-- Counts tokens for the selected conversation branch, including every paginated page
-- Breaks totals out into overall, user, and assistant token counts
-- Uses the `o200k_base` tokenizer for OpenAI-style counting, which works well for English and Ukrainian
-- Includes a popup toggle for showing or hiding the badge
-- Follows normal and project-chat navigation, clearing the old badge as soon as a different chat is detected
-- Counts in the extension's background worker so long conversations keep the ChatGPT tab responsive
+<p align="center">
+  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3">
+  <img src="https://img.shields.io/badge/version-0.4.2-7C6EE6" alt="Version 0.4.2">
+  <img src="https://img.shields.io/badge/tests-34%20passing-16A34A" alt="34 tests passing">
+  <img src="https://img.shields.io/badge/tokenization-local-0F9D8A" alt="Local tokenization">
+</p>
 
-## Counting model
+> **重要说明：** 历史 Token 是对话文本统计；风险进度条是实验性结构负载参考。它们都不是 ChatGPT 官方公布的上下文剩余量。
 
-The extension fetches the current conversation JSON from ChatGPT's `backend-api` using the active session token, follows the `current_node` parent chain, and loads older pages until none remain. Regenerated or edited alternatives that are not ancestors of the selected branch are excluded because they are stored as sibling history rather than active conversation context. If the backend is unavailable, the extension can use matching page state as a partial fallback. It never estimates a full-conversation count from the virtualized visible DOM.
+## 界面预览
 
-It counts real user and assistant text turns with `o200k_base` and adds standard chat message overhead (`3` tokens per message plus `3` reply primer tokens). The badge's **messages** value is the number of countable user/assistant turns, not the number of raw API objects. This is much closer to OpenAI-style counting than a character heuristic, but it still cannot see hidden system prompts, tools, attachments, compaction, or other server-side context that ChatGPT may include.
+<p align="center">
+  <img src="docs/images/popup-themes.png" alt="插件弹窗、风险进度条与六套主题" width="420">
+</p>
 
-Automatic backend refreshes are debounced and limited to one per conversation per minute. The initial request and every older-history page ask for up to 1000 turns; if ChatGPT rejects that batch size with HTTP 400, 413, or 422, the current load retries with 100 turns. It never retries a 429 this way. Complete results are cached, full mappings skip pagination entirely, and HTTP 429 responses trigger a two-minute cooldown. Page-state fallbacks are labeled **partial** and never overwrite a cached complete backend result. If neither backend nor page state is available, the badge reports that the full conversation is unavailable instead of showing a misleading DOM count.
+以上截图使用虚构对话和演示统计值，仅展示界面，不包含真实聊天记录。
 
-Navigation cancels the previous load. Cached totals belong to their conversation ID, and late responses cannot overwrite the badge for a different chat. The extension checks the current URL once per second locally; this does not send a network request. Opening a new-chat page clears the totals until the chat has a saved conversation ID. Loads have a 60-second deadline, with progress such as **loading session**, **loading older messages**, or **counting messages** instead of an indefinite **loading** status.
+## 功能
 
-## Load in Chrome
+- **完整历史统计**：读取当前对话选中的消息分支，并分页获取历史记录。
+- **Token 统计**：使用本地 `o200k_base` 分词器，分别统计用户消息、AI 回复和总量。
+- **轻量悬浮卡片**：在 ChatGPT 页面右上角显示历史 Token、消息数和风险进度。
+- **GSD 交接提醒**：根据消息结构负载提供经验风险提示，方便提前整理 HANDOFF。
+- **六套配色**：跟随系统、极光渐变、蜜桃日落、奶油拿铁、东京夜色和冰川蓝。
+- **后台分批计算**：把 Token 计算放到扩展 Service Worker，减少长对话统计对页面的阻塞。
+- **本地设置**：记忆悬浮窗开关和主题选择。
 
-1. Download this repository with **Code → Download ZIP**, or clone it with Git.
-2. Extract the ZIP into a permanent folder. No build or dependency installation is needed.
-3. Open `chrome://extensions` and enable **Developer mode**.
-4. Select **Load unpacked**, then choose the extracted folder containing `manifest.json`.
-5. Open or reload your ChatGPT conversation tab. This also works for conversations inside projects.
+## 安装
 
-## Use
+当前以 Chrome 开发者模式加载未打包扩展：
 
-The floating badge shows the total, user and assistant token counts, word counts, and the number of countable text messages. Its status line identifies the current loading stage or data source. Automatic updates can take up to a minute after a message changes; opening the extension popup requests a refresh, limited to once every five seconds. Use the popup's **Floating badge** toggle to show or hide the badge.
+1. 下载本仓库 ZIP 并完整解压，或使用 Git 克隆。
+2. 打开 `chrome://extensions`，开启右上角的「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的项目目录。
+4. 打开或刷新 ChatGPT 对话页面，即可看到右上角悬浮卡片。
+5. 点击浏览器工具栏中的扩展图标，可查看统计明细、切换配色或关闭悬浮显示。
 
-Switch chats normally; the badge follows the current URL and never intentionally carries one chat's totals into another. Complete cached totals may appear immediately when returning to a previously loaded chat. Counts remain an estimate of visible text history, not a measurement of ChatGPT's actual server-side context window.
+无需构建步骤；分词器运行文件已包含在 `vendor/` 中。
 
-## Update an existing installation
+## 使用说明
 
-1. Replace the files in the folder you originally loaded with the latest repository files, or remove the old installation and load the new folder.
-2. At `chrome://extensions`, click **Reload** on **ChatGPT Token Counter**.
-3. Reload every open ChatGPT tab once. This is required so the updated content script connects to the new background worker.
+- 打开已有 ChatGPT 对话后，扩展会读取当前选中的对话分支并统计历史消息。
+- 切换对话时，悬浮卡片会跟随当前会话；新对话不会沿用上一条会话的统计。
+- 点击扩展图标会请求刷新统计。自动刷新有节流和缓存，避免频繁请求。
+- 主题和悬浮显示开关会保存在 Chrome 扩展设置中。
 
-## Troubleshooting
+### 如何理解风险进度条
 
-- **Stuck on loading or seeing old chat totals:** install the latest version, reload the extension, then reload the ChatGPT tab. Version 0.2.3 adds navigation cancellation, a load deadline, and background tokenization.
-- **Rate-limit cooldown / HTTP 429:** wait for the cooldown. Reopening the popup does not bypass it.
-- **Full conversation unavailable:** the backend could not be read and no page-state data matched this chat. The diagnostic line includes the error; the extension does not substitute a visible-DOM estimate.
-- **Tokenizer unavailable:** reload the extension first, then the ChatGPT tab. The background worker must be available for counting.
-- **Open a saved conversation:** the current page has no conversation ID yet. Open an existing chat or send the first message in a new one.
+风险条使用社区实验性结构负载参考值（Plus 参考线为 1,980），不是 OpenAI 官方上限，也没有经过 GPT-6 的充分校准。
 
-All tokenization runs locally with the bundled tokenizer. No conversation text is sent to an outside token-counting service.
+- 进度达到 100% 或超过 100%，**不代表** ChatGPT 对话已经满额。
+- 只有检测到 ChatGPT 明确的最大对话长度提示，才会显示「已满」。
+- 历史 Token 与结构风险是两种不同统计口径，不应当作服务端上下文剩余量。
+- 工具调用、隐藏系统提示、多模态附件、服务端压缩等因素，可能使真实上下文占用与本地统计不同。
 
-## Development checks
+## 隐私与权限
 
-With Node.js installed, run `npm run check` (or run `node --test` directly). These tests cover selected-branch pagination, navigation races, cancellation, deadlines, caches, request throttling, rate limiting, and the bundled tokenizer.
+所有 Token 分词和统计都在本机完成，不会把聊天文本发送给第三方 Token 统计服务。
 
-For a real extension smoke test, install Playwright with `npm install --no-save --package-lock=false playwright`, install its browser with `npx playwright install chromium`, then run `npm run test:browser`. The test uses an isolated temporary profile and intercepted fixture responses, including a 1000-message conversation; it does not access your signed-in ChatGPT account. Set `CHROME_PATH` to a Chrome for Testing executable if needed. `PLAYWRIGHT_MODULE_PATH` can point to an existing Playwright installation.
+扩展需要访问 ChatGPT 自身的页面与后端接口，以读取当前登录会话可访问的对话数据：
 
-## Main files
+| 权限 | 用途 |
+| --- | --- |
+| `https://chatgpt.com/*`、`https://chat.openai.com/*` | 在 ChatGPT 页面运行，并读取当前会话的历史数据 |
+| `storage` | 保存主题与悬浮窗显示偏好 |
+| `activeTab` | 扩展弹窗与当前 ChatGPT 标签页交互 |
 
-- `manifest.json`: MV3 manifest and popup wiring
-- `content.js`: conversation loading, parsing, caching, counting, badge rendering
-- `refresh-controller.js`, `refresh-policy.js`: navigation, cancellation, deadlines, and backend refresh limits
-- `background.mjs`, `token-counting.js`: batched background tokenization and cached totals
-- `content.css`: on-page badge styling
-- `popup.html`, `popup.css`, `popup.js`: extension popup UI
-- `vendor/`: local tokenizer runtime files
-- `scripts/browser-smoke.cjs`: real-extension browser regression checks
+扩展不会把会话内容发送到本项目维护者的服务器；统计请求仅面向 ChatGPT 自身服务。
+
+## 开发与测试
+
+需要 Node.js。项目使用原生 JavaScript、Chrome Extension Manifest V3 和本地 `js-tiktoken` 分词器。
+
+```powershell
+npm ci
+npm run check
+```
+
+`npm run check` 会执行 JavaScript 语法检查和自动化测试。
+
+可选的浏览器回归测试使用 Playwright：
+
+```powershell
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run test:browser
+```
+
+浏览器测试使用隔离的临时配置目录和拦截的模拟响应，不会读取当前登录的 ChatGPT 账号。
+
+## 项目结构
+
+| 路径 | 说明 |
+| --- | --- |
+| `manifest.json` | Manifest V3 配置、权限和入口 |
+| `content.js` | 对话读取、统计、缓存及悬浮卡片 |
+| `conversation-pages.js` | 历史消息分页与分支处理 |
+| `refresh-controller.js`、`refresh-policy.js` | 刷新节流、导航和取消控制 |
+| `background.mjs`、`token-counting.js` | 后台分批 Token 计算 |
+| `risk-guide.js` | 实验性结构负载风险估算 |
+| `theme-presets.js`、`themes.css` | 六套主题配置 |
+| `popup.html`、`popup.css`、`popup.js` | 扩展弹窗与设置 |
+| `vendor/` | 本地分词器运行文件 |
+| `tests/`、`scripts/browser-smoke.cjs` | 自动化与浏览器回归测试 |
+
+## 来源与许可证
+
+本项目是在 [evigalar6/chatgpt_convo_token_counter](https://github.com/evigalar6/chatgpt_convo_token_counter) 基础上进行的本地化与功能扩展，并保留上游项目的核心实现。
+
+**上游仓库当前未提供明确的 LICENSE 文件。** 在取得原作者授权或确认适用许可证之前，本项目不会声明 MIT、GPL 等开源许可证，也不应公开再分发上游派生代码。当前源码托管应保持私有。
+
+本项目是非官方浏览器扩展，与 OpenAI 没有官方隶属关系。
