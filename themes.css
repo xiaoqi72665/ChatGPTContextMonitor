@@ -1,0 +1,64 @@
+/* Shared theme palette: one source for both the small floating badge and popup. */
+/* Automatic system theme keeps the original appearance and OS dark/light behavior. */
+:root[data-theme="aurora"], #tc-badge[data-theme="aurora"] {
+  color-scheme: dark;
+  --ui-bg: linear-gradient(145deg, #101830, #21294d 55%, #292040);
+  --ui-card: linear-gradient(135deg, rgba(20, 35, 68, .97), rgba(50, 30, 79, .97));
+  --ui-soft: rgba(91, 105, 159, .20);
+  --ui-text: #f1f5ff; --ui-muted: #c8d3ef;
+  --ui-border: rgba(132, 156, 230, .32);
+  --ui-track: rgba(148, 163, 184, .23);
+  --ui-progress: linear-gradient(90deg, #38bdf8, #a78bfa 55%, #34d399);
+  --ui-accent: #67e8f9; --ui-shadow: 0 8px 28px rgba(14, 20, 52, .26);
+}
+:root[data-theme="sunset"], #tc-badge[data-theme="sunset"] {
+  color-scheme: light;
+  --ui-bg: linear-gradient(145deg, #fff5e9, #ffe3ee);
+  --ui-card: linear-gradient(125deg, rgba(255, 247, 229, .98), rgba(255, 219, 228, .98));
+  --ui-soft: rgba(255, 165, 170, .19);
+  --ui-text: #60293e; --ui-muted: #92586a;
+  --ui-border: rgba(216, 101, 121, .25);
+  --ui-track: rgba(204, 109, 129, .20);
+  --ui-progress: linear-gradient(90deg, #f472b6, #fb7185 55%, #fb923c);
+  --ui-accent: #db2777; --ui-shadow: 0 8px 25px rgba(154, 63, 94, .14);
+}
+:root[data-theme="latte"], #tc-badge[data-theme="latte"] {
+  color-scheme: light;
+  --ui-bg: #eff1f5;
+  --ui-card: linear-gradient(125deg, #f9f8ff, #e9e9f3);
+  --ui-soft: #e6e9ef;
+  --ui-text: #4c4f69; --ui-muted: #646780;
+  --ui-border: rgba(136, 57, 239, .20);
+  --ui-track: rgba(108, 111, 133, .19);
+  --ui-progress: linear-gradient(90deg, #8839ef, #1e66f5 55%, #179299);
+  --ui-accent: #8839ef; --ui-shadow: 0 8px 24px rgba(92, 92, 135, .14);
+}
+:root[data-theme="tokyo"], #tc-badge[data-theme="tokyo"] {
+  color-scheme: dark;
+  --ui-bg: #1a1b26;
+  --ui-card: linear-gradient(130deg, #24283b, #1f2335);
+  --ui-soft: #292e44;
+  --ui-text: #c0caf5; --ui-muted: #a9b1d6;
+  --ui-border: rgba(122, 162, 247, .24);
+  --ui-track: rgba(86, 95, 137, .48);
+  --ui-progress: linear-gradient(90deg, #7aa2f7, #bb9af7 55%, #7dcfff);
+  --ui-accent: #7aa2f7; --ui-shadow: 0 8px 28px rgba(8, 9, 20, .30);
+}
+:root[data-theme="nord"], #tc-badge[data-theme="nord"] {
+  color-scheme: dark;
+  --ui-bg: #2e3440;
+  --ui-card: linear-gradient(135deg, #3b4252, #354050);
+  --ui-soft: #434c5e;
+  --ui-text: #eceff4; --ui-muted: #d8dee9;
+  --ui-border: rgba(136, 192, 208, .28);
+  --ui-track: rgba(76, 86, 106, .75);
+  --ui-progress: linear-gradient(90deg, #5e81ac, #81a1c1 55%, #88c0d0);
+  --ui-accent: #88c0d0; --ui-shadow: 0 8px 28px rgba(20, 28, 37, .26);
+}
+/* Small, recognizable preview circles in the popup theme picker. */
+[data-theme-choice="system"] { --swatch: linear-gradient(135deg, #fff 49%, #1f2937 51%); }
+[data-theme-choice="aurora"] { --swatch: linear-gradient(135deg, #172c53 10%, #38bdf8 45%, #a78bfa 75%, #34d399); }
+[data-theme-choice="sunset"] { --swatch: linear-gradient(135deg, #ffe8d6, #fb7185 58%, #fb923c); }
+[data-theme-choice="latte"] { --swatch: linear-gradient(135deg, #eff1f5, #8839ef 65%, #179299); }
+[data-theme-choice="tokyo"] { --swatch: linear-gradient(135deg, #1a1b26, #7aa2f7 60%, #bb9af7); }
+[data-theme-choice="nord"] { --swatch: linear-gradient(135deg, #2e3440, #5e81ac 65%, #88c0d0); }

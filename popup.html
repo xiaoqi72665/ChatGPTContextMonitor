@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChatGPT 对话统计</title>
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="top">
+      <strong>对话统计</strong>
+      <label class="toggle">悬浮显示 <input id="badgeToggle" type="checkbox" checked></label>
+    </header>
+    <section class="summary">
+      <span>历史累计 Token</span>
+      <strong id="totalTokens">—</strong>
+      <span id="messageCount">正在统计</span>
+    </section>
+    <section class="risk">
+      <div class="risk-head"><span>对话长度风险 · 经验估算</span><strong id="riskPercent">—</strong></div>
+      <div class="risk-track" id="riskBar" role="progressbar" aria-label="对话长度风险经验进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="riskFill"></div>
+      </div>
+      <p id="riskStatus">等待统计</p>
+    </section>
+    <div class="breakdown">
+      <div>我的消息 <strong id="userTokens">—</strong></div>
+      <div>AI 回复 <strong id="assistantTokens">—</strong></div>
+    </div>
+    <section class="theme-picker" aria-label="配色方案">
+      <span>配色</span>
+      <div class="theme-options" role="group" aria-label="选择配色方案">
+        <button type="button" class="theme-dot" data-theme-choice="system" aria-label="跟随系统" title="跟随系统" aria-pressed="true"></button>
+        <button type="button" class="theme-dot" data-theme-choice="aurora" aria-label="极光渐变" title="极光渐变" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme-choice="sunset" aria-label="蜜桃日落" title="蜜桃日落" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme-choice="latte" aria-label="奶油拿铁" title="奶油拿铁" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme-choice="tokyo" aria-label="东京夜色" title="东京夜色" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme-choice="nord" aria-label="冰川蓝" title="冰川蓝" aria-pressed="false"></button>
+      </div>
+    </section>
+    <details class="help">
+      <summary>ⓘ 进度条怎么算的？</summary>
+      <p>Plus 实验参考：AI 消息 + 工具消息 − 隐藏消息 − 系统消息，以 1,980 为经验风险线。100% 不是 ChatGPT 官方上限；只有检测到官方最大长度提示，才显示「已满」。三张 GPT-6 截图和一张旧模型截图仅提供文本统计，尚不能校准这条经验线；尤其不能用旧模型的满额点推算 GPT-6。</p>
+      <p id="riskDetails"></p>
+    </details>
+    <p class="status" id="statusLine">正在读取对话…</p>
+  </main>
+  <script src="risk-guide.js"></script>
+  <script src="theme-presets.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+* { box-sizing: border-box; }
+:root {color-scheme:light dark;--fg:#172033;--muted:#667085;--line:#d9dfe8;--bg:#fff;--soft:#f5f7fa;}
+@media(prefers-color-scheme:dark){:root{--fg:#f3f5fa;--muted:#a7b0c0;--line:#344054;--bg:#141b2a;--soft:#202b3e;}}
+body{margin:0;min-width:310px;color:var(--fg);background:var(--bg);font:13px/1.45 "Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif;}
+.popup{padding:16px;}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.top strong{font-size:17px;}
+.toggle{color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;}
+.toggle input{accent-color:#2563eb;}
+.summary{margin-top:16px;padding:14px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:2px;}
+.summary>span{color:var(--muted);}
+.summary strong{font-size:30px;font-variant-numeric:tabular-nums;line-height:1.25;}
+.risk{margin-top:14px;}
+.risk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.risk-head strong{font-size:15px;font-variant-numeric:tabular-nums;}
+.risk-track{background:var(--soft);border-radius:99px;height:9px;overflow:hidden;margin-top:8px;border:1px solid var(--line);}
+.risk-track>div{height:100%;width:100%;background:#16a34a;transform:scaleX(0);transform-origin:left center;transition:transform 180ms cubic-bezier(.23,1,.32,1);}
+.risk-track[data-level="watch"]>div{background:#eab308;}
+.risk-track[data-level="handoff"]>div{background:#f97316;}
+.risk-track[data-level="high"]>div{background:#ef4444;}
+.risk-track[data-level="confirmed"]>div{background:#dc2626;}
+#riskStatus{margin:5px 0 0;color:var(--muted);}
+.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;}
+.breakdown div{padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);}
+.breakdown strong{display:block;font-size:16px;color:var(--fg);font-variant-numeric:tabular-nums;}
+.help{margin-top:10px;color:var(--muted);}
+.help summary{cursor:pointer;}
+.help p{margin:8px 0 0;}
+.status{margin:10px 0 0;font-size:12px;color:var(--muted);}
+
+/* Shared theme variables keep the popup and floating badge in sync. */
+body { color: var(--ui-text, var(--fg)); background: var(--ui-bg, var(--bg)); }
+.top, .summary, .risk, .breakdown { color: var(--ui-text, var(--fg)); }
+.summary { background: var(--ui-soft, var(--soft)); }
+.summary > span, .toggle, #riskStatus, .help, .status { color: var(--ui-muted, var(--muted)); }
+.breakdown div {
+  background: var(--ui-soft, transparent);
+  border-color: var(--ui-border, var(--line));
+  color: var(--ui-muted, var(--muted));
+}
+.breakdown strong { color: var(--ui-text, var(--fg)); }
+.risk-track { background: var(--ui-track, var(--soft)); border-color: var(--ui-border, var(--line)); }
+.risk-track > div { background: var(--ui-progress, #16a34a); }
+.toggle input { accent-color: var(--ui-accent, #2563eb); }
+
+.theme-picker { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; }
+.theme-picker > span { color: var(--ui-muted, var(--muted)); white-space: nowrap; }
+.theme-options { display: flex; align-items: center; gap: 7px; }
+.theme-dot {
+  appearance: none; cursor: pointer; flex: 0 0 29px;
+  width: 29px; height: 29px; padding: 0; border-radius: 50%;
+  background: var(--swatch);
+  border: 2px solid rgba(128, 140, 160, .32);
+  position: relative; transition: transform 120ms ease, border-color 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .theme-dot:hover { transform: translateY(-2px); }
+}
+.theme-dot:active { transform: scale(.97); transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) {
+  .theme-dot, .risk-track > div { transition: none; }
+  .theme-dot:hover, .theme-dot:active { transform: none; }
+}
+.theme-dot[aria-pressed="true"] { border-color: var(--ui-accent, #2563eb); }
+.theme-dot[aria-pressed="true"]::after {
+  content: "✓"; display: grid; place-items: center;
+  position: absolute; inset: 0; color: #fff; font-size: 15px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.85); font-weight: 800;
+}
+.theme-dot:focus-visible { outline: 2px solid var(--ui-accent, #2563eb); outline-offset: 3px; }

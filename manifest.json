@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT 对话 Token 统计器",
+  "version": "0.4.2",
+  "description": "简洁显示 ChatGPT 历史 Token 估算；点击插件查看明细和 GSD 交接参考线。",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*"
+  ],
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    },
+    "default_title": "ChatGPT 对话 Token 统计器",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "conversation-pages.js",
+        "refresh-policy.js",
+        "refresh-controller.js",
+        "token-counting.js",
+        "risk-guide.js",
+        "theme-presets.js",
+        "content.js"
+      ],
+      "css": [
+        "themes.css",
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
