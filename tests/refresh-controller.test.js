@@ -96,6 +96,19 @@ test("URL-only SPA navigation and the new-chat page clear the previous badge", a
   app.controller.dispose();
 });
 
+test("returning to an evicted chat does not keep its old totals or throttle", async () => {
+  const app = harness((id) => complete(id === "A" ? 111 : 222), { cacheLimit: 1 });
+  await app.controller.refresh();
+  app.navigate("B");
+  app.controller.checkNavigation();
+  await app.advance(0);
+  app.navigate("A");
+  app.controller.checkNavigation();
+  assert.equal(app.controller.getStats().ready, false);
+  await app.advance(0);
+  assert.deepEqual(app.calls.map(({ id }) => id), ["A", "B", "A"]);
+});
+
 test("a hung load leaves loading after the deadline and can refresh again", async () => {
   let hung = true;
   const app = harness(() => hung ? new Promise(() => {}) : complete(333), { loadTimeoutMs: 10_000 });

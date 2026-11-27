@@ -1,6 +1,6 @@
 # ChatGPT Context Monitor 0.5.0
 
-**评审状态**：Discovery / Onboard 输出，2026-11-27。需求和技术选型待 ChatGPT 教学审核及用户确认。
+**评审状态**：Discovery / Discuss 已通过。Phase 1 的实现与验证记录见 [Phase 1](PHASE-1.md)。
 
 把现有 Chrome MV3 扩展升级为适合长对话日常使用的监控工具。保留当前选中分支的历史 Token、消息数、实验性 GSD 风险提示、原生满额提示识别、六套主题和悬浮窗开关。新增 OpenAI 官方状态摘要和故障详情。项目可独立本地安装，当前 GitHub 仓库保持 Private。
 

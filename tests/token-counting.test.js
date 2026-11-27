@@ -41,6 +41,30 @@ test("navigation cancellation stops further tokenizer batches", async () => {
   assert.equal(calls, 1);
 });
 
+test("only changed text is tokenized again and bounded cache keeps whole totals correct", async () => {
+  const cache = new Map();
+  const seen = [];
+  const countTexts = async (texts) => {
+    seen.push(...texts);
+    return texts.map((text) => text.length);
+  };
+  const first = [
+    { id: "a", role: "user", text: "original" },
+    { id: "b", role: "assistant", text: "reply" }
+  ];
+  await countConversation(first, { cache, countTexts, cacheLimit: 3 });
+  const updated = [
+    { ...first[0], text: "edited" }, first[1],
+    { id: "c", role: "user", text: "new" }
+  ];
+  seen.length = 0;
+  const warm = await countConversation(updated, { cache, countTexts, cacheLimit: 3 });
+  assert.deepEqual(seen, ["edited", "new"]);
+  assert.equal(cache.size, 3);
+  assert.ok([...cache.keys()].every((key) => /^[\w+/]{43}=$/.test(key)));
+  assert.deepEqual(warm, await countConversation(updated, { countTexts, cacheLimit: 1, batchSize: 1 }));
+});
+
 test("a missing or invalid background response cannot publish bogus totals", async () => {
   await assert.rejects(countConversation([{ role: "user", text: "hello" }], {
     countTexts: async () => []

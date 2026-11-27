@@ -2,7 +2,7 @@
 
 Discovery / Onboard → Project & Requirements → Roadmap → Discuss → Plan → Execute → Verify → Ship。
 
-当前停在 Discuss 的审核入口。以下是供审核的验收标准，任务级计划及实现待确认后展开。
+当前在 Phase 1 Verify。 [Phase 1 计划与证据](PHASE-1.md)
 
 ## Phase 1 · 长对话性能
 

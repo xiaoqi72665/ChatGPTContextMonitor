@@ -8,6 +8,23 @@ const AUTO_REFRESH_INTERVAL_MS = 60_000;
 const MANUAL_REFRESH_INTERVAL_MS = 5_000;
 const MUTATION_DEBOUNCE_MS = 3_000;
 const RATE_LIMIT_BACKOFF_MS = 120_000;
+const STOP_BUTTON = [
+  'button[data-testid="stop-button"]', 'button[aria-label="Stop generating"]',
+  'button[aria-label="Stop streaming"]', 'button[aria-label="停止生成"]',
+  'button[aria-label="停止生成回复"]', 'button[aria-label="停止流式传输"]', 'button[aria-label="停止响应"]'
+].join(",");
+const SEND_BUTTON = [
+  'button[data-testid="send-button"]', 'button[type="submit"][data-testid="composer-submit-button"]',
+  'button[aria-label="Send prompt"]', 'button[aria-label="Send message"]',
+  'button[aria-label="发送"]', 'button[aria-label="发送消息"]'
+].join(",");
+const BRANCH_ACTION = [
+  '[data-testid="previous-response"]', '[data-testid="next-response"]',
+  '[data-testid="previous-response-button"]', '[data-testid="next-response-button"]',
+  '[data-testid="regenerate-response"]', '[data-testid="regenerate-button"]'
+].join(",");
+const BRANCH_LABEL = /^(?:previous response|next response|try again|regenerate(?: response)?|上(?:一条|一个)回复|下(?:一条|一个)回复|重试|重新生成(?:回复)?)$/i;
+const EDIT_LABEL = /^(?:send|save and submit|发送|保存并提交)$/i;
 const HIDDEN_METADATA_KEYS = [
   "is_visually_hidden_from_conversation",
   "is_user_system_message",
@@ -31,8 +48,14 @@ const refreshController = globalThis.__tokenCounterRefreshController.createRefre
   backoffMs: RATE_LIMIT_BACKOFF_MS,
   debounceMs: MUTATION_DEBOUNCE_MS,
   onStats(stats) {
+    const previous = currentStats;
     currentStats = stats;
-    renderStats();
+    if (!badgeNodes?.root.isConnected || previous.conversationId !== stats.conversationId || previous.lastUpdated !== stats.lastUpdated ||
+        previous.ready !== stats.ready || previous.debug?.riskLoad !== stats.debug?.riskLoad) {
+      renderStats();
+    } else {
+      renderMode();
+    }
   }
 });
 
@@ -696,6 +719,11 @@ function responseStats() {
   return { ...currentStats, nativeLimitConfirmed: nativeLengthNoticeVisible() };
 }
 
+function renderMode() {
+  const mode = translateStatus(currentStats.mode || "loading tokenizer");
+  if (badgeNodes.mode.textContent !== mode) badgeNodes.mode.textContent = mode;
+}
+
 function renderStats() {
   ensureBadge();
   syncTheme();
@@ -705,10 +733,12 @@ function renderStats() {
   badgeNodes.messages.textContent = currentStats.ready
     ? `${formatCount(currentStats.messageCount)} 条消息`
     : "正在统计";
-  badgeNodes.mode.textContent = translateStatus(currentStats.mode || "loading tokenizer");
+  renderMode();
+  renderRisk(nativeLengthNoticeVisible());
+}
 
+function renderRisk(confirmed) {
   const valid = currentStats.ready && !currentStats.debug?.partial && currentStats.totalTokens > 0;
-  const confirmed = nativeLengthNoticeVisible();
   const result = globalThis.__chatGsdRisk.evaluate(currentStats.debug?.riskLoad, valid, confirmed);
   badgeNodes.riskBar.dataset.level = result.level;
   badgeNodes.riskBar.setAttribute("aria-valuenow", String(result.width));
@@ -784,32 +814,76 @@ async function installObservers() {
   renderStats();
   installMessaging();
 
-  const observer = new MutationObserver((mutations) => {
-    const root = document.getElementById(ROOT_ID);
-    const hasConversationMutation = mutations.some(
-      (mutation) => !root || !root.contains(mutation.target)
-    );
-    if (hasConversationMutation) {
-      scheduleUpdate();
-    }
-  });
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-
+  const themeObserver = new MutationObserver(syncTheme);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncTheme);
-  window.addEventListener("popstate", scheduleNavigationUpdate);
-  // ChatGPT's history calls run in another JavaScript world. Check the URL as
-  // well as DOM mutations so SPA navigation never depends on patching history.
-  window.setInterval(scheduleNavigationUpdate, 1_000);
-  window.addEventListener("load", () => scheduleUpdate());
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) scheduleUpdate();
-  });
-
+  watchConversationActions();
   scheduleUpdate({ force: true, delay: 0 });
+}
+
+function watchConversationActions() {
+  let id = getConversationId();
+  let refreshAt = 0;
+  let generating = false;
+  let confirmed = false;
+
+  function check() {
+    // History tiles are remounted during scroll. Only action controls and generation state signal a change.
+    const nextId = getConversationId();
+    if (nextId !== id) {
+      id = nextId;
+      refreshAt = 0;
+      generating = false;
+      confirmed = false;
+    }
+    scheduleNavigationUpdate();
+    if (document.hidden || !id) return;
+
+    const wasGenerating = generating;
+    generating = [...document.querySelectorAll(`main :is(${STOP_BUTTON})`)]
+      .some((button) => button.checkVisibility({ visibilityProperty: true }));
+    if (generating || wasGenerating) refreshAt = Date.now() + MUTATION_DEBOUNCE_MS;
+    if (!refreshAt && !confirmed) return;
+
+    const notice = nativeLengthNoticeVisible();
+    if (notice !== confirmed) renderRisk(notice);
+    confirmed = notice;
+    if (refreshAt && !generating && Date.now() >= refreshAt) {
+      refreshAt = 0;
+      if (!notice) scheduleUpdate({ force: true, delay: 0 });
+    }
+  }
+
+  function markChange() {
+    if (getConversationId() !== id) check();
+    refreshAt = Date.now() + MUTATION_DEBOUNCE_MS;
+  }
+
+  document.addEventListener("submit", (event) => {
+    const submitter = event.submitter;
+    if (!submitter || !event.target.closest?.("main")) return;
+    if (submitter.matches(SEND_BUTTON) || EDIT_LABEL.test(submitter.textContent.trim())) markChange();
+  }, true);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.shiftKey ||
+        !event.target.closest?.('main [contenteditable="true"]')) return;
+    const form = event.target.closest("form");
+    if (form?.querySelector(`:is(${SEND_BUTTON}):enabled`)) markChange();
+  }, true);
+  document.addEventListener("click", (event) => {
+    const action = event.target.closest?.('button,[role="menuitem"]');
+    if (!action || action.disabled || action.getAttribute("aria-disabled") === "true") return;
+    const inThread = action.closest("main");
+    if ((inThread && action.matches(`${SEND_BUTTON},${BRANCH_ACTION}`)) ||
+        ((inThread || action.matches('[role="menuitem"]')) &&
+          BRANCH_LABEL.test(action.getAttribute("aria-label") || action.textContent.trim()))) {
+      markChange();
+    }
+  }, true);
+  window.addEventListener("popstate", check);
+  document.addEventListener("visibilitychange", check);
+  window.setInterval(check, 1_000);
 }
 
 void installObservers();
