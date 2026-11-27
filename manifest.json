@@ -15,7 +15,8 @@
   },
   "host_permissions": [
     "https://chatgpt.com/*",
-    "https://chat.openai.com/*"
+    "https://chat.openai.com/*",
+    "https://status.openai.com/*"
   ],
   "background": {
     "service_worker": "background.mjs",
@@ -42,6 +43,7 @@
         "token-counting.js",
         "risk-guide.js",
         "theme-presets.js",
+        "service-status-client.js",
         "content.js"
       ],
       "css": [

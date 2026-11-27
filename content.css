@@ -28,6 +28,7 @@
 .tc-name { font-size: 13px; font-weight: 600; white-space: nowrap; opacity: .85; }
 .tc-number { font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; margin-left: auto; }
 .tc-info { font-size: 14px; opacity: .55; cursor: help; }
+#tc-badge .service-dot { cursor: help; }
 .tc-bottom { margin-top: 5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; opacity: .72; }
 .tc-bottom [data-level="notice"] { color: #b45309; opacity: 1; font-weight: 600; }
 #tc-badge.tc-dark .tc-bottom [data-level="notice"] { color: #fbbf24; }

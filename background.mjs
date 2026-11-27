@@ -1,8 +1,14 @@
 import { createTokenizer } from "./vendor/tokenizer.mjs";
+import { createServiceStatus } from "./service-status.mjs";
 
 let tokenizer;
+const getServiceStatus = createServiceStatus({ storage: chrome.storage?.session });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "getServiceStatus") {
+    void getServiceStatus().then(sendResponse, () => sendResponse(null));
+    return true;
+  }
   if (message?.type !== "tokenizeTexts") return false;
   try {
     if (!Array.isArray(message.texts) || message.texts.length > 32 || message.texts.some((text) => typeof text !== "string")) {

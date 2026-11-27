@@ -2,7 +2,7 @@
 
 **日期**：2026-11-27（Asia/Shanghai）
 
-**当前阶段**：Phase 1 候选方案及合成结果通过教学审核。已完成真实候选的可见行为复测和 Phase 2 滚动调查，待补 Network / Performance 定量证据后关闭 Verify。
+**当前阶段**：Phase 1、2 的现有实现与验证成果通过教学审核。Phase 3 已完成 Plan / Execute / Verify，待教学审核。真实 Network / Performance 定量采样并入 Phase 4。
 
 ## Git 恢复
 
@@ -31,4 +31,9 @@
 ## Phase 2 进度
 
 - 真实长对话的历史插入使滚动高度和位置同步增加 2,130 px。滚动、静置、原生回到底部的观测及证据限制见 [Phase 2 记录](PHASE-2.md)。
-- 保留原生滚动机制和浮窗样式。候选补丁需重新加载验证，真实请求计数、帧间隔与长任务仍待 DevTools 采样。
+- 保留原生滚动机制。真实请求计数、帧间隔与长任务合并到 Phase 4 采样。
+
+## Phase 3 进度
+
+- 复用现有 Service Worker 接入官方摘要、完整组件与事故列表，浮窗与弹窗读取共享快照。官方联网、故障夹具、断网与恢复、键盘和减少动态效果均已验证。详见 [Phase 3 验收](PHASE-3.md)。
+- 版本号在 Phase 4 发布时更新，当前 GitHub 仓库继续保持 Private。

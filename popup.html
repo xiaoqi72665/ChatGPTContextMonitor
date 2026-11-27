@@ -13,6 +13,21 @@
       <strong>对话统计</strong>
       <label class="toggle">悬浮显示 <input id="badgeToggle" type="checkbox" checked></label>
     </header>
+    <details class="service-panel">
+      <summary>
+        <span>OpenAI 服务</span>
+        <span class="service-summary" role="status"><span class="service-dot" id="serviceDot" data-service-state="unknown" aria-hidden="true"></span><span id="serviceState">未知</span></span>
+      </summary>
+      <div class="service-body">
+        <p id="serviceOverview">官方总体状态未知</p>
+        <p class="service-meta" id="serviceTime">等待查询</p>
+        <section aria-label="进行中事故" id="serviceIncidents"></section>
+        <ul class="service-list" id="serviceGroups" aria-label="产品状态"></ul>
+        <p class="service-meta" id="serviceCoverage">组件状态未知</p>
+        <ul class="service-list service-components" id="serviceComponents" tabindex="0" aria-label="完整组件状态"></ul>
+        <a href="https://status.openai.com/" target="_blank" rel="noopener noreferrer">OpenAI 官方状态页 ↗</a>
+      </div>
+    </details>
     <section class="summary">
       <span>历史累计 Token</span>
       <strong id="totalTokens">—</strong>
@@ -49,6 +64,7 @@
   </main>
   <script src="risk-guide.js"></script>
   <script src="theme-presets.js"></script>
+  <script src="service-status-client.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

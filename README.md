@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3">
   <img src="https://img.shields.io/badge/version-0.4.2-7C6EE6" alt="Version 0.4.2">
-  <img src="https://img.shields.io/badge/tests-34%20passing-16A34A" alt="34 tests passing">
+  <img src="https://img.shields.io/badge/tests-40%20passing-16A34A" alt="40 tests passing">
   <img src="https://img.shields.io/badge/tokenization-local-0F9D8A" alt="Local tokenization">
 </p>
 
@@ -33,6 +33,7 @@
 - **GSD 交接提醒**：根据消息结构负载提供经验风险提示，方便提前整理 HANDOFF。
 - **六套配色**：跟随系统、极光渐变、蜜桃日落、奶油拿铁、东京夜色和冰川蓝。
 - **后台分批计算**：把 Token 计算放到扩展 Service Worker，减少长对话统计对页面的阻塞。
+- **OpenAI 服务状态**：浮窗状态灯显示正常、异常、维护或未知，扩展弹窗可查官方组件、进行中事故和更新时间。
 - **本地设置**：记忆悬浮窗开关和主题选择。
 
 ## 安装
@@ -72,10 +73,12 @@
 | 权限 | 用途 |
 | --- | --- |
 | `https://chatgpt.com/*`、`https://chat.openai.com/*` | 在 ChatGPT 页面运行，并读取当前会话的历史数据 |
+| `https://status.openai.com/*` | 由后台读取官方公开服务状态和事故公告 |
 | `storage` | 保存主题与悬浮窗显示偏好 |
 | `activeTab` | 扩展弹窗与当前 ChatGPT 标签页交互 |
 
 扩展不会把会话内容发送到本项目维护者的服务器；统计请求仅面向 ChatGPT 自身服务。
+服务状态使用浏览器会话内的共享缓存，查询不携带账号、Cookie、鉴权或对话内容。
 
 ## 开发与测试
 

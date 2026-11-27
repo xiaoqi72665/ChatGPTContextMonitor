@@ -38,6 +38,8 @@ const tokenCounting = globalThis.__tokenCounterCounting;
 let currentStats = createEmptyStats();
 let settings = { badgeVisible: true, themeId: globalThis.__chatGsdThemes.DEFAULT_THEME };
 let badgeNodes;
+let wakeServiceStatus;
+let serviceSnapshot;
 const turnCache = new Map();
 const refreshController = globalThis.__tokenCounterRefreshController.createRefreshController({
   getConversationId,
@@ -108,6 +110,7 @@ function ensureBadge() {
         <span class="tc-name">历史 Token</span>
         <strong class="tc-number" data-tc-total>—</strong>
         <span class="tc-info" title="历史累计估算，不是 ChatGPT 剩余额度。点击浏览器扩展图标查看详情。">ⓘ</span>
+        <span class="service-dot" data-tc-service data-service-state="unknown" role="img" aria-label="OpenAI 服务状态未知" title="OpenAI 服务状态未知"></span>
       </div>
       <div class="tc-progress">
         <div class="tc-track" data-tc-risk-bar role="progressbar" aria-label="对话长度风险经验进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -133,11 +136,22 @@ function ensureBadge() {
     riskBar: root.querySelector("[data-tc-risk-bar]"),
     riskFill: root.querySelector("[data-tc-risk-fill]"),
     riskPercent: root.querySelector("[data-tc-risk-percent]"),
-    mode: root.querySelector("[data-tc-mode]")
+    mode: root.querySelector("[data-tc-mode]"),
+    service: root.querySelector("[data-tc-service]")
   };
 
   syncTheme();
   applyVisibility();
+  renderServiceLight();
+}
+
+function renderServiceLight() {
+  const snapshot = serviceSnapshot?.expiresAt > Date.now() ? serviceSnapshot : null;
+  const label = `OpenAI 服务状态：${snapshot?.label || "未知"}`;
+  const dot = badgeNodes.service;
+  dot.dataset.serviceState = snapshot?.state || "unknown";
+  dot.setAttribute("aria-label", label);
+  dot.title = label;
 }
 
 function syncTheme() {
@@ -782,6 +796,7 @@ function installMessaging() {
     if (message?.type === "setVisibility") {
       settings.badgeVisible = Boolean(message.visible);
       applyVisibility();
+      wakeServiceStatus?.();
       sendResponse({ ok: true, badgeVisible: settings.badgeVisible });
       return false;
     }
@@ -801,6 +816,7 @@ function installMessaging() {
     if (changes[SETTINGS_KEY]) {
       settings.badgeVisible = Boolean(changes[SETTINGS_KEY].newValue);
       applyVisibility();
+      wakeServiceStatus?.();
     }
     if (changes.themeId) {
       settings.themeId = globalThis.__chatGsdThemes.normalize(changes.themeId.newValue);
@@ -814,6 +830,10 @@ async function installObservers() {
   await readSettings();
   renderStats();
   installMessaging();
+  wakeServiceStatus = globalThis.__watchServiceStatus((snapshot) => {
+    serviceSnapshot = snapshot;
+    renderServiceLight();
+  }, () => settings.badgeVisible);
 
   const themeObserver = new MutationObserver(syncTheme);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });

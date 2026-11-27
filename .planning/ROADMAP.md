@@ -2,7 +2,7 @@
 
 Discovery / Onboard → Project & Requirements → Roadmap → Discuss → Plan → Execute → Verify → Ship。
 
-Phase 1 已完成真实可见结果复测，Phase 2 已完成滚动几何专项调查。DevTools 定量项待补。 [Phase 1 记录](PHASE-1.md) · [Phase 2 记录](PHASE-2.md)
+Phase 1、2 的现有实现和验证已通过教学审核。Phase 3 已完成 Verify，待教学审核。 [Phase 1](PHASE-1.md) · [Phase 2](PHASE-2.md) · [Phase 3](PHASE-3.md)
 
 ## Phase 1 · 长对话性能
 
@@ -26,6 +26,7 @@ Phase 1 已完成真实可见结果复测，Phase 2 已完成滚动几何专项�
 
 ## Phase 4 · 回归及私有发布
 
+- 补 Phase 1、2 迁入的真实登录会话 Network 和 Performance 定量样本。分开记录扩展完整历史请求数、滚动帧间隔和长任务归因。
 - `npm.cmd run check`、原版入口 `npm.cmd run test:browser` 全绿。先处理发现的浏览器环境和陈旧断言。必要新增覆盖限定在增量一致性、缓存淘汰、滚动误触发和状态失败路径。
 - Chrome 手工验证普通/超长历史、编辑、分支、历史加载、上下连续滚动、刷新、跨会话及空白新对话。检查弹窗、主题和原生满额提示。状态覆盖官方联通、事故夹具和断网恢复。
 - 同一构建环境记录扩展关闭、v0.4.2 和候选版；冷启动和热更新分开。用相同样本、浏览器及采样流程记录请求数与字节、直到可见更新的耗时、分词调用、页面 CPU 长任务、帧间隔和页面/worker 内存。小样本附逐轮值及样本数。需要 P50/P95 时，使用至少 20 轮可重复采样，报告采样口径。真实会话与合成夹具数据分别记录，保留匿名结果。

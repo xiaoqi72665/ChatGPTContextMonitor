@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
+const statusComponents = require("../tests/fixtures/openai-components.json");
 
 const root = path.resolve(__dirname, "..");
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "token-counter-smoke-"));
@@ -89,8 +90,15 @@ function conversation(id, count = 2, text) {
   });
 
   try {
+    const { normalizeStatus } = await import("../service-status.mjs");
     const worker = browser.serviceWorkers()[0] || await browser.waitForEvent("serviceworker", { timeout: 15_000 });
     assert.match(worker.url(), /background\.mjs$/);
+    const serviceStatus = normalizeStatus([
+      { status: { indicator: "minor", description: "Degraded Performance" } },
+      { components: statusComponents.map((row) => row.name === "Conversations" ? { ...row, status: "partial_outage" } : row) },
+      { incidents: [{ name: "Fixture incident", status: "monitoring", incident_updates: [{ body: "<strong>Recovery</strong>" }] }] }
+    ], Date.now());
+    await worker.evaluate((snapshot) => chrome.storage.session.set({ openaiServiceStatus: snapshot }), serviceStatus);
     const page = await browser.newPage();
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("https://chatgpt.com/g/g-p-fixture/c/A");
@@ -108,6 +116,9 @@ function conversation(id, count = 2, text) {
 
     await ready(2);
     assert.equal(await page.locator("[data-tc-total]").textContent(), "12");
+    await page.locator('[data-tc-service][data-service-state="issue"]').waitFor();
+    assert.match(await page.locator("[data-tc-service]").getAttribute("aria-label"), /异常/);
+    assert.equal((await page.locator("#tc-badge").boundingBox()).width, 232);
     assert.deepEqual(requests, [{ id: "A", turns: "1000" }]);
     console.log("PASS: real background worker and initial branch count");
 
@@ -208,6 +219,24 @@ function conversation(id, count = 2, text) {
     await page.waitForFunction(() => document.querySelector("[data-tc-mode]")?.textContent.includes("无法获取完整对话"));
     assert.deepEqual(requests.filter(({ id }) => id === "limited").map(({ turns }) => turns), ["1000"]);
     assert.equal(errors.length, 0, errors.join("\n"));
+
+    const popup = await browser.newPage();
+    await popup.goto(new URL("popup.html", worker.url()).href);
+    await popup.waitForFunction(() => document.querySelector("#serviceState").textContent === "异常");
+    await popup.locator(".service-panel summary").press("Enter");
+    await popup.locator("#serviceComponents").waitFor({ state: "visible" });
+    assert.equal(await popup.locator("#serviceComponents li").count(), 37);
+    assert.match(await popup.locator("#serviceComponents li").first().textContent(), /Conversations.*部分中断/);
+    assert.match(await popup.locator("#serviceIncidents").textContent(), /<strong>Recovery<\/strong>/);
+    assert.equal(await popup.locator("#serviceIncidents a").getAttribute("href"), "https://status.openai.com/history");
+    assert.match(await popup.locator("#serviceTime").textContent(), /检查时间/);
+    await popup.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await popup.locator("#serviceDot").evaluate((dot) => getComputedStyle(dot).transitionDuration), "0s");
+    await browser.setOffline(true);
+    await popup.waitForFunction(() => document.querySelector("#serviceState").textContent === "未知", null, { timeout: 5_000 });
+    await browser.setOffline(false);
+    await popup.waitForFunction(() => document.querySelector("#serviceState").textContent === "异常", null, { timeout: 5_000 });
+    console.log("PASS: shared status, accessible fixed-width badge, keyboard popup, incident text and reduced motion");
     console.log(JSON.stringify({ passed: true, extensionWorker: worker.url(), requests, countingFrameDelayMs: Math.round(frameDelay) }, null, 2));
   } finally {
     releaseSlow();

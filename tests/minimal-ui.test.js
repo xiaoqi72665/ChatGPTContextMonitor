@@ -55,6 +55,7 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
     }}
   };
   const sandbox = {
+    __watchServiceStatus() {},
     document: {
       getElementById: el,
       querySelectorAll() { return themeButtons; },
