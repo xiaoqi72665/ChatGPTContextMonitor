@@ -125,13 +125,19 @@ function conversation(id, count = 2, text) {
 
     version = "appended";
     await page.locator('button[aria-label="发送"]').dispatchEvent("click");
-    await page.locator('button[aria-label="发送"]').evaluate((button) => { button.setAttribute("aria-label", "Stop generating"); });
+    await page.locator('button[aria-label="发送"]').evaluate((button) => {
+      button.type = "button";
+      button.setAttribute("aria-label", "停止");
+    });
     for (const text of ["token", "token token", "token token token"]) {
       await page.locator("#history").evaluate((el, value) => { el.textContent = value; }, text);
       await wait(1_300);
     }
     assert.equal(requests.length, 1);
-    await page.locator('button[aria-label="Stop generating"]').evaluate((button) => { button.setAttribute("aria-label", "发送"); });
+    await page.locator('button[aria-label="停止"]').evaluate((button) => {
+      button.type = "submit";
+      button.setAttribute("aria-label", "发送");
+    });
     await ready(4);
     assert.equal(await page.locator("[data-tc-total]").textContent(), "21");
     assert.equal(requests.length, 2);

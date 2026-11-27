@@ -2,7 +2,7 @@
 
 Discovery / Onboard → Project & Requirements → Roadmap → Discuss → Plan → Execute → Verify → Ship。
 
-当前在 Phase 1 Verify。 [Phase 1 计划与证据](PHASE-1.md)
+Phase 1 已完成真实可见结果复测，Phase 2 已完成滚动几何专项调查。DevTools 定量项待补。 [Phase 1 记录](PHASE-1.md) · [Phase 2 记录](PHASE-2.md)
 
 ## Phase 1 · 长对话性能
 

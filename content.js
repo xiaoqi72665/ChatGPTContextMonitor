@@ -11,7 +11,8 @@ const RATE_LIMIT_BACKOFF_MS = 120_000;
 const STOP_BUTTON = [
   'button[data-testid="stop-button"]', 'button[aria-label="Stop generating"]',
   'button[aria-label="Stop streaming"]', 'button[aria-label="停止生成"]',
-  'button[aria-label="停止生成回复"]', 'button[aria-label="停止流式传输"]', 'button[aria-label="停止响应"]'
+  'button[aria-label="停止生成回复"]', 'button[aria-label="停止流式传输"]', 'button[aria-label="停止响应"]',
+  'form button[type="button"][aria-label="停止"]'
 ].join(",");
 const SEND_BUTTON = [
   'button[data-testid="send-button"]', 'button[type="submit"][data-testid="composer-submit-button"]',
