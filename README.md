@@ -10,7 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3">
-  <img src="https://img.shields.io/badge/version-0.4.2-7C6EE6" alt="Version 0.4.2">
+  <img src="https://img.shields.io/badge/version-0.5.0-7C6EE6" alt="Version 0.5.0">
   <img src="https://img.shields.io/badge/tests-40%20passing-16A34A" alt="40 tests passing">
   <img src="https://img.shields.io/badge/tokenization-local-0F9D8A" alt="Local tokenization">
 </p>
@@ -20,10 +20,10 @@
 ## 界面预览
 
 <p align="center">
-  <img src="docs/images/popup-themes.png" alt="插件弹窗、风险进度条与六套主题" width="420">
+  <img src="docs/images/popup-themes.png" alt="插件弹窗的官方服务状态、组件与对话统计" width="340">
 </p>
 
-以上截图使用虚构对话和演示统计值，仅展示界面，不包含真实聊天记录。
+截图由 Chromium 实际加载 v0.5.0 扩展生成。对话与事故数据使用测试样本。
 
 ## 功能
 
@@ -40,19 +40,20 @@
 
 当前以 Chrome 开发者模式加载未打包扩展：
 
-1. 下载本仓库 ZIP 并完整解压，或使用 Git 克隆。
+1. 使用已有权限从私有仓库下载 `v0.5.0` 源码并完整解压，或从 Git 检出该标签。
 2. 打开 `chrome://extensions`，开启右上角的「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的项目目录。
 4. 打开或刷新 ChatGPT 对话页面，即可看到右上角悬浮卡片。
 5. 点击浏览器工具栏中的扩展图标，可查看统计明细、切换配色或关闭悬浮显示。
 
-无需构建步骤；分词器运行文件已包含在 `vendor/` 中。
+已安装的用户可更新原目录，在扩展管理页点击「重新加载」，再刷新 ChatGPT。使用当前版 Chrome。分词器已包含在 `vendor/` 中，可直接加载。
 
 ## 使用说明
 
 - 打开已有 ChatGPT 对话后，扩展会读取当前选中的对话分支并统计历史消息。
 - 切换对话时，悬浮卡片会跟随当前会话；新对话不会沿用上一条会话的统计。
-- 点击扩展图标会请求刷新统计。自动刷新有节流和缓存，避免频繁请求。
+- 点击扩展图标会请求刷新统计。发送、编辑或切换分支会触发更新。滚动与历史消息重挂不调度整段统计。
+- 展开「OpenAI 服务」查看官方组件和当前事故。状态快照在可见时约每四分钟刷新，断网或过期会标为未知。
 - 主题和悬浮显示开关会保存在 Chrome 扩展设置中。
 
 ### 如何理解风险进度条
@@ -77,12 +78,12 @@
 | `storage` | 保存主题与悬浮窗显示偏好 |
 | `activeTab` | 扩展弹窗与当前 ChatGPT 标签页交互 |
 
-扩展不会把会话内容发送到本项目维护者的服务器；统计请求仅面向 ChatGPT 自身服务。
-服务状态使用浏览器会话内的共享缓存，查询不携带账号、Cookie、鉴权或对话内容。
+统计请求仅面向 ChatGPT 自身服务，使用当前登录会话读取已有对话。页面内的计数缓存有上限，保留内容指纹及数值。主题与浮窗偏好通过 Chrome 同步存储。
+服务状态使用浏览器会话内的共享缓存，查询不携带账号、Cookie、鉴权或对话内容。扩展没有项目自有上报服务。
 
 ## 开发与测试
 
-需要 Node.js。项目使用原生 JavaScript、Chrome Extension Manifest V3 和本地 `js-tiktoken` 分词器。
+开发验证使用 Node.js 24、Chrome Extension Manifest V3 和本地 `js-tiktoken`。参见 [贡献指南](CONTRIBUTING.md)。
 
 ```powershell
 npm ci
@@ -110,6 +111,7 @@ npm run test:browser
 | `conversation-pages.js` | 历史消息分页与分支处理 |
 | `refresh-controller.js`、`refresh-policy.js` | 刷新节流、导航和取消控制 |
 | `background.mjs`、`token-counting.js` | 后台分批 Token 计算 |
+| `service-status.mjs`、`service-status-client.js` | 官方服务状态、缓存与界面订阅 |
 | `risk-guide.js` | 实验性结构负载风险估算 |
 | `theme-presets.js`、`themes.css` | 六套主题配置 |
 | `popup.html`、`popup.css`、`popup.js` | 扩展弹窗与设置 |
@@ -121,5 +123,7 @@ npm run test:browser
 本项目是在 [evigalar6/chatgpt_convo_token_counter](https://github.com/evigalar6/chatgpt_convo_token_counter) 基础上进行的本地化与功能扩展，并保留上游项目的核心实现。
 
 **上游仓库当前未提供明确的 LICENSE 文件。** 在取得原作者授权或确认适用许可证之前，本项目不会声明 MIT、GPL 等开源许可证，也不应公开再分发上游派生代码。当前源码托管应保持私有。
+
+内置依赖许可和参考来源见 [第三方版权声明](THIRD-PARTY-NOTICES.md)。
 
 本项目是非官方浏览器扩展，与 OpenAI 没有官方隶属关系。

@@ -112,7 +112,11 @@ async function refreshPopup() {
     }));
     badgeToggle.checked = stats?.badgeVisible !== false;
     render(stats);
-    node("statusLine").textContent = stats?.debug?.partial ? "历史不完整，进度暂不可用" : "统计已更新";
+    node("statusLine").textContent = stats?.source === "no-conversation" ? "请先打开一个已保存的 ChatGPT 对话。"
+      : stats?.debug?.partial ? "历史不完整，进度暂不可用"
+      : !stats?.ready ? "正在等待完整历史"
+      : stats.source === "backend-cache" ? "显示此前的完整统计"
+      : "统计已更新";
   } catch {
     render(null);
     node("statusLine").textContent = "请刷新 ChatGPT 标签页后重试。";

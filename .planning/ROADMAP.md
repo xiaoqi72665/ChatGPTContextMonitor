@@ -2,7 +2,7 @@
 
 Discovery / Onboard → Project & Requirements → Roadmap → Discuss → Plan → Execute → Verify → Ship。
 
-Phase 1、2 的现有实现和验证已通过教学审核。Phase 3 已完成 Verify，待教学审核。 [Phase 1](PHASE-1.md) · [Phase 2](PHASE-2.md) · [Phase 3](PHASE-3.md)
+Phase 1–3 已通过教学审核。Phase 4 已完成 v0.5.0 私有发布，待最终教学审核。 [Phase 1](PHASE-1.md) · [Phase 2](PHASE-2.md) · [Phase 3](PHASE-3.md) · [Phase 4](PHASE-4.md)
 
 ## Phase 1 · 长对话性能
 
