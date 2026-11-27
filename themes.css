@@ -62,3 +62,19 @@
 [data-theme-choice="latte"] { --swatch: linear-gradient(135deg, #eff1f5, #8839ef 65%, #179299); }
 [data-theme-choice="tokyo"] { --swatch: linear-gradient(135deg, #1a1b26, #7aa2f7 60%, #bb9af7); }
 [data-theme-choice="nord"] { --swatch: linear-gradient(135deg, #2e3440, #5e81ac 65%, #88c0d0); }
+
+.service-dot {
+  display: inline-block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #94a3b8;
+  border-radius: 50%;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+.service-dot[data-service-state="normal"] { background: #22c55e; border-color: #22c55e; }
+.service-dot[data-service-state="issue"] { background: #f87171; border-color: #f87171; }
+.service-dot[data-service-state="maintenance"] { background: #fbbf24; border-color: #fbbf24; }
+@media (prefers-reduced-motion: reduce) {
+  .service-dot { transition: none; }
+}

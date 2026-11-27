@@ -22,6 +22,7 @@ test("all content script files exist in load order", () => {
     "token-counting.js",
     "risk-guide.js",
     "theme-presets.js",
+    "service-status-client.js",
     "content.js"
   ]);
 
@@ -30,6 +31,15 @@ test("all content script files exist in load order", () => {
   }
   assert.equal(manifest.background.type, "module");
   assert.equal(fs.existsSync(path.join(root, manifest.background.service_worker)), true);
+});
+
+test("only the Service Worker needs the official status host", () => {
+  assert.deepEqual(manifest.host_permissions, [
+    "https://chatgpt.com/*", "https://chat.openai.com/*", "https://status.openai.com/*"
+  ]);
+  assert.deepEqual(manifest.content_scripts[0].matches, [
+    "https://chatgpt.com/*", "https://chat.openai.com/*"
+  ]);
 });
 
 test("the counter never uses the virtualized DOM as a conversation fallback", () => {

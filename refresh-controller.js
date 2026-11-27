@@ -10,12 +10,12 @@
     backoffMs = 120_000,
     loadTimeoutMs = 60_000,
     debounceMs = 3_000,
+    cacheLimit = 16,
     now = () => Date.now(),
     setTimer = (callback, delay) => globalScope.setTimeout(callback, delay),
     clearTimer = (timer) => globalScope.clearTimeout(timer)
   }) {
     const cache = new Map();
-    const lastAttempt = new Map();
     let conversationId;
     let stats = createEmptyStats();
     let activeLoad = null;
@@ -48,7 +48,7 @@
         activeLoad.abortController.abort(new Error("Conversation changed"));
         activeLoad = null;
       }
-      const cached = cache.get(conversationId);
+      const cached = cache.get(conversationId)?.stats;
       publish(cached ? {
         ...cached,
         source: "backend-cache",
@@ -98,15 +98,16 @@
       }
 
       const requestedId = conversationId;
+      const entry = cache.get(requestedId) || { lastAttempt: 0, stats: null };
       const nextAllowedAt = policy.getNextAllowedAt({
-        lastAttempt: lastAttempt.get(requestedId) || 0,
+        lastAttempt: entry.lastAttempt,
         rateLimitedUntil,
         force,
         autoIntervalMs,
         manualIntervalMs
       });
       if (now() < nextAllowedAt) {
-        const cached = cache.get(requestedId);
+        const cached = entry.stats;
         const base = cached || stats;
         publish({
           ...base,
@@ -120,7 +121,10 @@
       }
 
       clearScheduled();
-      lastAttempt.set(requestedId, now());
+      entry.lastAttempt = now();
+      cache.delete(requestedId);
+      cache.set(requestedId, entry);
+      if (cache.size > cacheLimit) cache.delete(cache.keys().next().value);
       publish({ ...stats, mode: "loading conversation" });
       const abortController = new AbortController();
       const job = { abortController, dirty: false, forcePending: false, promise: null };
@@ -149,10 +153,10 @@
         if (!isCurrent()) return stats;
 
         if (nextStats.source === "backend-api" && nextStats.ready && !nextStats.debug?.partial) {
-          cache.set(requestedId, nextStats);
+          entry.stats = nextStats;
           publish(nextStats);
-        } else if (cache.has(requestedId)) {
-          const cached = cache.get(requestedId);
+        } else if (entry.stats) {
+          const cached = entry.stats;
           publish({
             ...cached,
             source: "backend-cache",
@@ -168,7 +172,7 @@
         return stats;
       }).catch((error) => {
         if (!isCurrent()) return stats;
-        const cached = cache.get(requestedId);
+        const cached = entry.stats;
         const base = cached || createEmptyStats();
         publish({
           ...base,

@@ -28,6 +28,23 @@ body{margin:0;min-width:310px;color:var(--fg);background:var(--bg);font:13px/1.4
 .help p{margin:8px 0 0;}
 .status{margin:10px 0 0;font-size:12px;color:var(--muted);}
 
+.service-panel { margin-top: 14px; border: 1px solid var(--ui-border, var(--line)); border-radius: 10px; }
+.service-panel summary { cursor: pointer; padding: 9px 10px; }
+.service-summary { float: right; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.service-body { padding: 0 10px 10px; }
+.service-body p { margin: 4px 0; overflow-wrap: anywhere; }
+.service-meta { color: var(--ui-muted, var(--muted)); font-size: 11px; }
+.service-body a { color: var(--ui-text, var(--fg)); text-underline-offset: 2px; }
+.service-incident { padding: 7px 0; border-bottom: 1px solid var(--ui-border, var(--line)); }
+.service-incident p { white-space: pre-wrap; }
+.service-list { list-style: none; padding: 0; margin: 7px 0; }
+.service-list li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 5px; }
+.service-list li > span:first-child { overflow-wrap: anywhere; }
+.service-components { max-height: 190px; overflow: auto; overscroll-behavior: contain; background: var(--ui-soft, var(--soft)); border-radius: 6px; }
+.service-row-state { flex-shrink: 0; font-weight: 600; }
+.service-row-state[data-service-state="unknown"] { color: var(--ui-muted, var(--muted)); }
+.service-panel :focus-visible { outline: 2px solid var(--ui-accent, #2563eb); outline-offset: 1px; border-radius: 5px; }
+
 /* Shared theme variables keep the popup and floating badge in sync. */
 body { color: var(--ui-text, var(--fg)); background: var(--ui-bg, var(--bg)); }
 .top, .summary, .risk, .breakdown { color: var(--ui-text, var(--fg)); }

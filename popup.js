@@ -3,6 +3,68 @@ const themesApi = globalThis.__chatGsdThemes;
 const node = id => document.getElementById(id);
 const badgeToggle = node("badgeToggle");
 const themeChoices = [...document.querySelectorAll("[data-theme-choice]")];
+
+function element(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+
+const statusTime = new Intl.DateTimeFormat("zh-CN", { dateStyle: "short", timeStyle: "medium" });
+
+function statusRow(item) {
+  const row = element("li");
+  const label = item.group ? `${item.group} · ${item.name}` : item.name;
+  const state = element("span", item.label, "service-row-state");
+  state.dataset.serviceState = item.state;
+  row.append(element("span", label), state);
+  return row;
+}
+
+function renderServiceStatus(snapshot) {
+  const details = node("serviceState");
+  const label = snapshot?.label || "未知";
+  if (details.textContent !== label) details.textContent = label;
+  node("serviceDot").dataset.serviceState = snapshot?.state || "unknown";
+
+  const summary = snapshot?.summary;
+  const description = summary?.state === "normal" ? "正常" : summary?.description;
+  node("serviceOverview").textContent = summary?.state && summary.state !== "unknown"
+    ? `官方总体状态：${description || (summary.state === "maintenance" ? "维护中" : "异常")}`
+    : "官方总体状态未知";
+  node("serviceTime").textContent = snapshot
+    ? `检查时间 ${statusTime.format(snapshot.checkedAt)}${summary?.updatedAt ? ` · 官方更新 ${statusTime.format(summary.updatedAt)}` : ""}`
+    : "当前无法确认查询结果";
+
+  const events = snapshot?.events;
+  const incidentRows = (events?.items || []).map((item) => {
+    const card = element("article", null, "service-incident");
+    const link = element("a", "官方说明 ↗");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.append(
+      element("strong", item.name),
+      element("p", item.updatedAt ? `${item.label} · ${statusTime.format(item.updatedAt)}` : item.label, "service-meta"),
+      element("p", item.body || "官方暂无说明正文。"),
+      link
+    );
+    return card;
+  });
+  if (!events?.complete) incidentRows.push(element("p", "事故列表状态未知", "service-meta"));
+  else if (!incidentRows.length) incidentRows.push(element("p", "官方列表当前未列出进行中事故", "service-meta"));
+  node("serviceIncidents").replaceChildren(...incidentRows);
+
+  const severity = { issue: 0, maintenance: 1, unknown: 2, normal: 3 };
+  const components = [...(snapshot?.nodes?.items || [])].sort((a, b) => severity[a.state] - severity[b.state]);
+  node("serviceGroups").replaceChildren(...(snapshot?.nodes?.groups || []).map(statusRow));
+  node("serviceCoverage").textContent = snapshot?.nodes?.complete ? `全部组件 · ${components.length}`
+    : snapshot?.nodes?.valid ? "组件数据不完整" : "组件状态未知";
+  const list = node("serviceComponents");
+  list.hidden = !components.length;
+  list.replaceChildren(...components.map(statusRow));
+}
 function applyPopupTheme(value) {
   const selected = themesApi.normalize(value);
   document.documentElement.dataset.theme = selected;
@@ -50,7 +112,11 @@ async function refreshPopup() {
     }));
     badgeToggle.checked = stats?.badgeVisible !== false;
     render(stats);
-    node("statusLine").textContent = stats?.debug?.partial ? "历史不完整，进度暂不可用" : "统计已更新";
+    node("statusLine").textContent = stats?.source === "no-conversation" ? "请先打开一个已保存的 ChatGPT 对话。"
+      : stats?.debug?.partial ? "历史不完整，进度暂不可用"
+      : !stats?.ready ? "正在等待完整历史"
+      : stats.source === "backend-cache" ? "显示此前的完整统计"
+      : "统计已更新";
   } catch {
     render(null);
     node("statusLine").textContent = "请刷新 ChatGPT 标签页后重试。";
@@ -71,3 +137,4 @@ chrome.storage.sync.get({ badgeVisible: true, themeId: themesApi.DEFAULT_THEME }
   applyPopupTheme(saved.themeId);
   void refreshPopup();
 });
+globalThis.__watchServiceStatus(renderServiceStatus);

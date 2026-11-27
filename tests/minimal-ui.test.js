@@ -47,14 +47,16 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
     return button;
   });
   const storageWrites = [];
-  const stats = {
+  let stats = {
     ready:true, totalTokens:140814, userTokens:2138, assistantTokens:138673,
     messageCount:988, badgeVisible:true, nativeLimitConfirmed:false,
     debug: {partial:false,riskLoad:{
       available:true,effective:990,roles:{assistant:600,tool:400,system:0},hidden:10
     }}
   };
+  let reloadPopup;
   const sandbox = {
+    __watchServiceStatus() {},
     document: {
       getElementById: el,
       querySelectorAll() { return themeButtons; },
@@ -67,7 +69,7 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
         sendMessage(_id,_msg,cb) {cb(stats);}
       },
       storage: {sync:{
-        get(defaults,cb) {cb(defaults);},
+        get(defaults,cb) {reloadPopup = () => cb(defaults); reloadPopup();},
         set(value) {storageWrites.push(value);}
       }}
     },
@@ -92,4 +94,10 @@ test("popup displays experiment risk score and keeps visible toggle", async () =
   assert.equal(storageWrites.at(-1).themeId, "aurora");
   assert.equal(themeButtons.find(button => button.dataset.themeChoice === "aurora")["aria-pressed"], "true");
   assert.equal(themeButtons.find(button => button.dataset.themeChoice === "system")["aria-pressed"], "false");
+  assert.equal(el("statusLine").textContent, "统计已更新");
+  stats = { ready: false, source: "no-conversation" };
+  reloadPopup();
+  for (let i=0;i<3;i++) await new Promise(setImmediate);
+  assert.equal(el("totalTokens").textContent, "—");
+  assert.match(el("statusLine").textContent, /请先打开一个已保存的 ChatGPT 对话/);
 });
