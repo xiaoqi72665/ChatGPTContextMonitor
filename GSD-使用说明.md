@@ -1,6 +1,6 @@
 # GSD 对话监测 · 彩色主题版 v0.4.1
 
-项目目录：`D:\1Acommon3\DoingProject\ChatGPTContextMonitor`
+项目目录：`.`
 
 保留迷你悬浮卡片，显示历史 Token、消息条数和实验性风险进度条。点击扩展图标查看详细数据，以及一排**配色圆点**；单击圆点即可切换整个浮窗和弹窗的配色。主题选择保存在 Chrome 同步设置中，所有 ChatGPT 对话共用。
 

@@ -6,7 +6,7 @@
 
 ## Git 恢复
 
-- 工作目录为 `D:\1Acommon3\DoingProject\ChatGPTContextMonitor`。开始时本地 `main` 工作区干净，基线 HEAD 为 `e8a1a50eff398a3febcae531b608a153cc85bc7a`，提交为产品 README 与截图。
+- 工作目录为 `.`。开始时本地 `main` 工作区干净，基线 HEAD 为 `e8a1a50eff398a3febcae531b608a153cc85bc7a`，提交为产品 README 与截图。
 - GitHub 默认分支为 `main`，实时查询得到远端 HEAD 为 `ebac1cf743aee09da856516aed13063a4d77d40e`。本地 `github-main` 跟踪它。两个 `main` 基线无共同祖先，远端为独立初始化提交。基线树差异仅为四个本地历史说明文件。源码、依赖及测试一致。本轮以本地维护历史为基线，保留分支关系。
 - `manifest.json`、`package.json` 与线上初始提交均对应 v0.4.2。提交和版本号存在，未发现本地发行标签。通过 GitHub 元数据确认仓库为 `PRIVATE`。
 - 本项目工作区和可访问的本地 Git 引用未发现既有 STATE、HANDOFF、PROJECT、REQUIREMENTS 或 ROADMAP。现行依据为 [README](../README.md) 和代码。历史依据为 [GSD 使用说明](../GSD-使用说明.md)、[v0.3.0 验收记录](../PHASE-GSD-OBSERVATION-VERIFICATION.md) 和 [对话上限观察](../CHAT-LIMIT-OBSERVATIONS.md)。其中旧验收记录是当时的结果，不能作为当前通过证明。此次 STATE 同时承担交接。

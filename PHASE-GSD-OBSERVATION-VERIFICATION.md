@@ -1,7 +1,7 @@
 # v0.3.0 · GSD 已满样本功能验收记录
 
 日期：2026-11-23
-项目：`D:\1Acommon3\DoingProject\ChatGPTContextMonitor`
+项目：`.`
 基线：`9b30b0e`
 
 ## 已完成

@@ -2,7 +2,7 @@
 
 这是用户本地维护的 **ChatGPT Conversation Token Counter** 中文化及 GSD 开发交接预警版本。
 
-- 本地项目源代码：`D:\1Acommon3\DoingProject\ChatGPTContextMonitor`
+- 本地项目源代码：`.`
 - 旧安装目录已清理；请在 Chrome 中重新加载上面的正式项目目录。
 - 原始上游：<https://github.com/evigalar6/chatgpt_convo_token_counter>
 - 主要实现：本地 o200k_base Token 统计、完整历史分页、迷你悬浮卡片、实验性长度风险进度条、六套可切换配色方案和简洁的插件弹窗。
