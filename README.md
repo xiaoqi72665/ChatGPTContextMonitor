@@ -118,12 +118,3 @@ npm run test:browser
 | `vendor/` | 本地分词器运行文件 |
 | `tests/`、`scripts/browser-smoke.cjs` | 自动化与浏览器回归测试 |
 
-## 来源与许可证
-
-本项目是在 [evigalar6/chatgpt_convo_token_counter](https://github.com/evigalar6/chatgpt_convo_token_counter) 基础上进行的本地化与功能扩展，并保留上游项目的核心实现。
-
-**上游仓库当前未提供明确的 LICENSE 文件。** 在取得原作者授权或确认适用许可证之前，本项目不会声明 MIT、GPL 等开源许可证，也不应公开再分发上游派生代码。当前源码托管应保持私有。
-
-内置依赖许可和参考来源见 [第三方版权声明](THIRD-PARTY-NOTICES.md)。
-
-本项目是非官方浏览器扩展，与 OpenAI 没有官方隶属关系。
